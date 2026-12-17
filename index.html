@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contract Compass</title>
+<meta name="theme-color" content="#085041">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contract Compass">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--g:#085041;--g2:#0F6E56;--gl:#E1F5EE;--a:#EF9F27;--al:#FAEEDA;--r:#A32D2D;--rl:#FCEBEB;--t:#1a1a1a;--m:#5E5E5E;--b:#e3e3e3;--bg:#f6f7f6;--w:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--t);font-size:15px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:34px;height:34px;border-radius:8px}header h1{font-size:17px;margin:0;font-weight:600;flex:1}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--w);border-bottom:1px solid var(--b);position:sticky;top:54px;z-index:4}
+nav button{flex:0 0 auto;border:1px solid var(--b);background:var(--w);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;color:var(--t)}
+nav button.on{background:var(--g);color:#fff;border-color:var(--g)}
+main{padding:12px;max-width:760px;margin:0 auto}
+.card{background:var(--w);border:1px solid var(--b);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:15px}.muted{color:var(--m);font-size:13px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+.badge{display:inline-block;border-radius:12px;padding:1px 9px;font-size:12px;background:var(--gl);color:var(--g)}
+.badge.warn{background:var(--al);color:#633806}.badge.red{background:var(--rl);color:var(--r)}
+.btn{border:0;background:var(--g);color:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.btn.sec{background:var(--w);color:var(--g);border:1px solid var(--g)}.btn.small{padding:4px 10px;font-size:13px}.btn.danger{background:var(--w);color:var(--r);border:1px solid var(--r)}
+input,textarea,select{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--b);border-radius:8px;background:#fff;margin:4px 0 10px}
+label{font-size:13px;color:var(--m)}
+.steps{display:flex;gap:3px;margin:10px 0}.steps span{flex:1 1 0;min-width:0;height:6px;border-radius:3px;background:var(--b)}.steps span.done{background:var(--g2)}.steps span.cur{background:var(--a)}
+.next{background:var(--al);border-radius:10px;padding:10px 12px;margin:10px 0;color:#633806}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--b)}.chk input{width:auto;margin:4px 0}
+.prog{height:8px;background:var(--b);border-radius:4px;overflow:hidden;margin:4px 0}.prog div{height:100%;background:var(--g2)}
+.fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));right:18px;width:54px;height:54px;border-radius:50%;background:var(--a);color:#412402;font-size:28px;border:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--w);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid3 div{background:var(--bg);border-radius:8px;padding:8px;text-align:center}.grid3 b{display:block;font-size:15px}
+.hist{font-size:12px;color:var(--m);margin:2px 0}.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--t);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:20}
+.chip{display:inline-block;background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:2px 8px;margin:3px 4px 0 0;font-size:13px}.chip a{cursor:pointer;color:var(--g)}
+table.sum{border-collapse:collapse;margin-top:6px;font-size:12px;width:100%}table.sum th,table.sum td{border:1px solid var(--b);padding:4px 6px;text-align:center}table.sum th{background:var(--bg);font-weight:500}table.sum td:first-child{text-align:left;white-space:nowrap}table.sum td.r{color:var(--r)}
+.amts{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:10px 0}.amts label{margin:0}.amts input{margin:0;text-align:right}
+.empty{text-align:center;color:var(--m);padding:30px 10px}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><h1>Contract Compass</h1><button id="setBtn">⚙︎</button></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<button class="fab" id="fab" aria-label="+">+</button>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

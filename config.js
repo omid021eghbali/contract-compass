@@ -1,0 +1,167 @@
+// =====================================================================
+// Contract Compass – CONFIG
+// Edit this file to add / change tracks, stages, checklists and AI prompts.
+// Each text has a Persian (fa) and English (en) version.
+// {title} in a prompt is replaced with the card title.
+// =====================================================================
+window.CC_CONFIG = {
+  staleDays: 10, // a card waiting longer than this in one stage gets a warning
+  // Default disciplines (can be changed in Settings inside the app)
+  disciplines: ["Electrical", "Mechanical", "Civil / building", "Water pipelines", "Roads", "Water distribution"],
+  owners: { us: "Us", site: "Site engineer", consultant: "Consultant", pm: "Project manager", client: "Client", done: "Done" },
+
+  tracks: [
+    // ------------------------------------------------------------------
+    {
+      id: "exec",
+      icon: "📝",
+      name: { fa: "صورت‌جلسه اجرایی", en: "Site work reports" },
+      hint: { fa: "صورت‌جلسه‌ای که مهندس اجرا می‌آورد ← صورت‌مجلس", en: "Report from the site engineer → measurement record" },
+      askExtraWork: true,
+      stages: [
+        { id: "onsite", owner: "site", name: { fa: "در اجرا", en: "With site engineer" },
+          next: { fa: "مهندس اجرا صورت‌جلسه را تکمیل و امضای مشاور را بگیرد.", en: "The site engineer completes the report and gets the consultant's signature." },
+          checklist: [
+            { fa: "شماره و تاریخ صورت‌جلسه", en: "Report number and date" },
+            { fa: "شرح کار و محل اجرا", en: "Work description and location" },
+            { fa: "نیروی انسانی (نفر-ساعت)", en: "Labour (man-hours)" },
+            { fa: "ماشین‌آلات (ساعت)", en: "Equipment (hours)" },
+            { fa: "مصالح مصرفی", en: "Materials used" },
+            { fa: "کروکی / نقشه پیوست", en: "Sketch / drawing attached" } ] },
+        { id: "signed", owner: "us", name: { fa: "امضاشده، تحویل ما", en: "Signed – received by us" },
+          next: { fa: "امضاها را چک کن و از روی آن صورت‌مجلس بزن.", en: "Check the signatures and prepare the measurement record." },
+          checklist: [
+            { fa: "امضای پیمانکار", en: "Contractor signature" },
+            { fa: "امضای مشاور / ناظر", en: "Consultant / supervisor signature" },
+            { fa: "امضای مدیر طرح (اگر لازم است)", en: "Project manager signature (if required)" },
+            { fa: "کار خارج از نقشه بررسی شد", en: "Checked for work outside the drawings" } ] },
+        { id: "measured", owner: "us", name: { fa: "صورت‌مجلس زده شد", en: "Measurement record prepared" },
+          next: { fa: "صورت‌مجلس را به صورت‌وضعیت این دوره اضافه کن.", en: "Add the record to this period's payment application." },
+          checklist: [
+            { fa: "شماره‌ی صورت‌مجلس + شماره‌ی قبلی", en: "Record number + previous record number" },
+            { fa: "مقدار قبلی / این دوره / تجمعی", en: "Previous / this period / cumulative quantity" },
+            { fa: "ردیف فهرست‌بها یا قیمت جدید", en: "Price-list item or new rate" },
+            { fa: "ریزمتره پیوست", en: "Detailed take-off attached" },
+            { fa: "نقشه‌های اجرایی پیوست", en: "Execution drawings attached" },
+            { fa: "امضای طرفین صورت‌مجلس", en: "Record signed by the parties" } ],
+          prompt: { fa: "از صورت‌جلسه‌ی اجرایی «{title}» صورت‌مجلس بساز.", en: "From the attached site work report \"{title}\", prepare a measurement record table: item no., description, unit, previous quantity, this period, cumulative, price-list item or new rate. Flag any work that is not in the drawings or the price list." } },
+        { id: "inipc", owner: "done", name: { fa: "داخل صورت‌وضعیت", en: "In payment application" },
+          next: { fa: "تمام.", en: "Done. Follow the payment in the payment applications track." }, checklist: [] }
+      ]
+    },
+    // ------------------------------------------------------------------
+    {
+      id: "mos",
+      icon: "📦",
+      name: { fa: "ورود کالا / مصالح پای کار", en: "Materials on site" },
+      hint: { fa: "کالا رسید ← زود ادعایش کن", en: "Item delivered → claim it early" },
+      stages: [
+        { id: "delivered", owner: "us", name: { fa: "رسید به سایت", en: "Delivered" },
+          next: { fa: "رسید انبار و فاکتور تأییدشده را بگیر.", en: "Get the warehouse receipt and the approved invoice." },
+          checklist: [
+            { fa: "شرح کالا و مقدار", en: "Item and quantity" },
+            { fa: "تاریخ ورود", en: "Delivery date" } ] },
+        { id: "docs", owner: "us", name: { fa: "مدارک ورود", en: "Delivery documents" },
+          next: { fa: "بازرسی/QC کالا را بگیر.", en: "Get the inspection / QC record." },
+          checklist: [
+            { fa: "رسید انبار", en: "Warehouse receipt" },
+            { fa: "فاکتور تأییدشده", en: "Approved invoice" },
+            { fa: "بارنامه / packing list", en: "Delivery note / packing list" } ] },
+        { id: "qc", owner: "consultant", name: { fa: "بازرسی QC", en: "QC inspection" },
+          next: { fa: "ادعای مصالح پای کار را آماده کن.", en: "Prepare the materials-on-site claim." },
+          checklist: [
+            { fa: "گزارش بازرسی (MIR)", en: "Material inspection report (MIR)" },
+            { fa: "تأیید ناظر", en: "Supervisor approval" } ] },
+        { id: "claimed", owner: "us", name: { fa: "ادعای مصالح پای کار", en: "Claim prepared" },
+          next: { fa: "به صورت‌وضعیت این ماه اضافه کن.", en: "Add it to this month's payment application." },
+          checklist: [
+            { fa: "مبلغ ادعا با ضریب قرارداد", en: "Claim amount with contract factor" } ],
+          prompt: { fa: "برای کالای «{title}» یک جدول ادعای مصالح پای کار بساز: شرح، مقدار، فاکتور، ضریب قرارداد، مبلغ ادعا. مدارک لازم را هم فهرست کن.",
+                    en: "For the item \"{title}\" build a materials-on-site claim table: description, quantity, invoice value, contract factor, claim amount. Also list the supporting documents needed." } },
+        { id: "inipc", owner: "done", name: { fa: "داخل صورت‌وضعیت", en: "In payment application" },
+          next: { fa: "تمام.", en: "Done." }, checklist: [] }
+      ]
+    },
+    // ------------------------------------------------------------------
+    {
+      id: "var",
+      icon: "💰",
+      name: { fa: "قیمت جدید / کار اضافه", en: "New rates / variations" },
+      hint: { fa: "از تهیه تا ابلاغ کارفرما", en: "From draft to client notification" },
+      amounts: true,
+      disciplineField: true, // asks discipline + responsible person
+      stages: [
+        { id: "draft", owner: "us", name: { fa: "در دست تهیه", en: "In preparation" },
+          next: { fa: "مدارک و آنالیز قیمت را کامل کن و برای مشاور بفرست.", en: "Complete the evidence and rate analysis, then submit to the consultant." },
+          checklist: [
+            { fa: "شرح کار اضافه / قیمت جدید", en: "Description of the new item / extra work" },
+            { fa: "بند قرارداد و اعلام به‌موقع", en: "Contract clause and notice checked" },
+            { fa: "صورت‌جلسه اجرایی امضاشده", en: "Signed site work report" },
+            { fa: "نقشه / کروکی و مقادیر", en: "Drawing / sketch and quantities" },
+            { fa: "آنالیز قیمت (فایل پیوست)", en: "Rate analysis (attached file)" },
+            { fa: "فاکتورهای تأمین‌کننده", en: "Supplier invoices" },
+            { fa: "کنترل داخلی", en: "Internal check" } ],
+          prompt: { fa: "برای قیمت جدید «{title}» کمک کن آنالیز قیمت را آماده کنم. فاکتورها و مقادیر را می‌دهم.",
+                    en: "Help me prepare the rate analysis for the new item \"{title}\". I will provide the supplier invoices and quantities." } },
+        { id: "submitted", owner: "consultant", canReturn: true, name: { fa: "ارسال‌شده", en: "Submitted" },
+          next: { fa: "پاسخ مشاور را پیگیری کن. اگر با نظر برگشت، «Returned» را بزن.", en: "Follow up the consultant. If it comes back with comments, press “Returned”." },
+          checklist: [
+            { fa: "نامه‌ی پوشش", en: "Cover letter" },
+            { fa: "شماره و تاریخ ارسال", en: "Transmittal number and date" } ],
+          prompt: { fa: "یک نامه‌ی پوشش رسمی و کوتاه برای ارسال قیمت جدید «{title}» به مشاور بنویس.",
+                    en: "Write a short formal cover letter submitting the new rate \"{title}\" to the consultant, with a list of attachments." },
+          returnPrompt: { fa: "مشاور این نظرات را روی «{title}» داده است. کمک کن پاسخ مستدل بنویسم.",
+                    en: "The consultant returned \"{title}\" with these comments. Help me write a reasoned reply and the revised calculation." } },
+        { id: "siteok", owner: "pm", name: { fa: "تأیید در سایت", en: "Approved on site" },
+          next: { fa: "امضاها را کامل کن و برای ابلاغ به کارفرما برسان.", en: "Complete the signatures and send for client notification." },
+          checklist: [
+            { fa: "امضای پیمانکار", en: "Contractor signature" },
+            { fa: "امضای مشاور", en: "Consultant signature" },
+            { fa: "امضای مدیر طرح (MC)", en: "Project manager (MC) signature" },
+            { fa: "امضای کارفرما", en: "Client signature" } ] },
+        { id: "awaiting", owner: "client", name: { fa: "در انتظار ابلاغ", en: "Awaiting notification" },
+          next: { fa: "ابلاغ کتبی کارفرما را پیگیری کن.", en: "Follow up the client's written notification." },
+          checklist: [] },
+        { id: "notified", owner: "done", name: { fa: "ابلاغ‌شده", en: "Notified by client" },
+          next: { fa: "تمام. در صورت‌وضعیت بعدی ادعایش کن.", en: "Done. Claim it in the next payment application." },
+          checklist: [ { fa: "نامه‌ی ابلاغ پیوست شد", en: "Notification letter attached" } ] }
+      ]
+    },
+    // ------------------------------------------------------------------
+    {
+      id: "ipc",
+      icon: "🧾",
+      name: { fa: "صورت‌وضعیت و پرداخت", en: "Payment applications" },
+      hint: { fa: "ادعا ← مشاور ← مدیر طرح ← کارفرما ← پرداخت", en: "Claimed → consultant → project manager → client → paid" },
+      ipc: true,
+      stages: [
+        { id: "draft", owner: "us", name: { fa: "در دست تهیه", en: "In preparation" },
+          next: { fa: "صورت‌مجلس‌ها، مصالح پای کار و قیمت‌های جدید ابلاغ‌شده را جمع کن.", en: "Collect the measurement records, materials on site and notified new rates." },
+          checklist: [
+            { fa: "صورت‌مجلس‌های این دوره", en: "This period's measurement records" },
+            { fa: "مصالح پای کار", en: "Materials on site" },
+            { fa: "قیمت‌های جدید ابلاغ‌شده", en: "Notified new rates" },
+            { fa: "اقلام فاکتوری", en: "Invoiced items" },
+            { fa: "آیتم‌های کسرشده‌ی دوره‌ی قبل", en: "Items reduced last period (re-claim)" } ] },
+        { id: "support", owner: "us", name: { fa: "مدارک پشتیبان", en: "Supporting documents" },
+          next: { fa: "صورت‌وضعیت (خروجی نرم‌افزار) را پیوست و ارسال کن.", en: "Attach the payment application (software output) and submit." },
+          checklist: [
+            { fa: "خروجی PDF صورت‌وضعیت", en: "Payment application PDF" },
+            { fa: "نقشه‌های ازبیلت", en: "As-built drawings" },
+            { fa: "گزارش‌های QC", en: "QC records" },
+            { fa: "رسیدها و فاکتورها", en: "Receipts and invoices" } ] },
+        { id: "consultant", owner: "consultant", name: { fa: "بررسی مشاور", en: "Consultant review" },
+          next: { fa: "مبلغ تأییدشده‌ی مشاور را ثبت کن.", en: "Record the consultant's certified amount." },
+          checklist: [ { fa: "نامه‌ی ارسال", en: "Transmittal letter" } ] },
+        { id: "pm", owner: "pm", name: { fa: "بررسی مدیر طرح", en: "Project manager review" },
+          next: { fa: "مبلغ تأییدشده‌ی مدیر طرح را ثبت کن.", en: "Record the project manager's amount." }, checklist: [] },
+        { id: "client", owner: "client", name: { fa: "تأیید کارفرما", en: "Client approval" },
+          next: { fa: "مبلغ کارفرما را ثبت و پرداخت را پیگیری کن.", en: "Record the client's amount and follow up the payment." },
+          checklist: [ { fa: "آیتم‌های کسرشده مشخص شد", en: "Reduced items identified" } ],
+          prompt: { fa: "اختلاف ادعا و تأیید را ردیف‌به‌ردیف جدول کن.", en: "Compare our claim with the approved amounts in the attached payment application, item by item. Tabulate the reductions and tell me which items to re-claim next period and what evidence is needed." } },
+        { id: "paid", owner: "done", name: { fa: "پرداخت‌شده", en: "Paid" },
+          next: { fa: "تمام.", en: "Done." }, checklist: [ { fa: "تاریخ و مبلغ پرداخت", en: "Payment date and amount" } ] }
+      ]
+    }
+  ]
+};
