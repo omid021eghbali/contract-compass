@@ -14,11 +14,33 @@ window.CC_CONFIG = {
   tracks: [
     // ------------------------------------------------------------------
     {
+      id: "wo",
+      icon: "📋",
+      name: { fa: "دستور کار", en: "Work orders" },
+      hint: { fa: "دستور کار ← صورت‌جلسه اجرایی ← صورت‌مجلس", en: "Work order → site work report → measurement record" },
+      disciplineField: true, canRemove: true,
+      stages: [
+        { id: "issued", owner: "site", name: { fa: "ابلاغ‌شده", en: "Issued" },
+          next: { fa: "کار را اجرا کن و صورت‌جلسه اجرایی آن را بزن.", en: "Carry out the work and prepare its site work report." },
+          checklist: [
+            { fa: "شماره و تاریخ دستور کار", en: "Work order number and date" },
+            { fa: "صادرکننده (مشاور / کارفرما)", en: "Issued by (consultant / client)" },
+            { fa: "شرح کار و محل", en: "Work description and location" } ] },
+        { id: "executing", owner: "site", name: { fa: "در حال اجرا", en: "In progress" },
+          next: { fa: "صورت‌جلسه اجرایی را بزن و به این دستور کار لینک کن.", en: "Prepare the site work report and link it to this work order." }, checklist: [] },
+        { id: "reported", owner: "us", name: { fa: "صورت‌جلسه شد", en: "Site report done" },
+          next: { fa: "صورت‌مجلس آن را بزن.", en: "Prepare the measurement record." }, checklist: [] },
+        { id: "measured", owner: "done", name: { fa: "داخل صورت‌مجلس", en: "In measurement record" },
+          next: { fa: "تمام.", en: "Done." }, checklist: [] }
+      ]
+    },
+    // ------------------------------------------------------------------
+    {
       id: "exec",
       icon: "📝",
       name: { fa: "صورت‌جلسه اجرایی", en: "Site work reports" },
       hint: { fa: "صورت‌جلسه‌ای که مهندس اجرا می‌آورد ← صورت‌مجلس", en: "Report from the site engineer → measurement record" },
-      askExtraWork: true,
+      askExtraWork: true, disciplineField: true, canRemove: true, woLink: true, makeSmaj: true,
       stages: [
         { id: "onsite", owner: "site", name: { fa: "در اجرا", en: "With site engineer" },
           next: { fa: "مهندس اجرا صورت‌جلسه را تکمیل و امضای مشاور را بگیرد.", en: "The site engineer completes the report and gets the consultant's signature." },
@@ -52,10 +74,37 @@ window.CC_CONFIG = {
     },
     // ------------------------------------------------------------------
     {
+      id: "smaj",
+      icon: "📐",
+      name: { fa: "صورت‌مجلس", en: "Measurement records" },
+      hint: { fa: "موقت ← قطعی ← صورت‌وضعیت", en: "Temporary → final → payment application" },
+      disciplineField: true, canRemove: true, woLink: true, smaj: true,
+      stages: [
+        { id: "draft", owner: "us", name: { fa: "در دست تهیه", en: "In preparation" },
+          next: { fa: "ریزمتره و نقشه را کامل کن و برای امضا بفرست.", en: "Complete the take-off and drawings, then send for signature." },
+          checklist: [
+            { fa: "ریزمتره", en: "Detailed take-off" },
+            { fa: "نقشه اجرایی / ازبیلت", en: "Execution / as-built drawing" },
+            { fa: "ردیف فهرست‌بها یا قیمت جدید", en: "Price-list item or new rate" } ],
+          prompt: { fa: "برای صورت‌مجلس «{title}» جدول متره بساز: ردیف، شرح، واحد، مقدار قبلی، این دوره، تجمعی، ردیف فهرست‌بها.", en: "For the measurement record \"{title}\" build a take-off table: item, description, unit, previous, this period, cumulative, price-list item." } },
+        { id: "signing", owner: "consultant", name: { fa: "در دست امضا", en: "Out for signature" },
+          next: { fa: "امضای مشاور و پیمانکار را بگیر.", en: "Get the consultant's and contractor's signatures." },
+          checklist: [
+            { fa: "امضای پیمانکار", en: "Contractor signature" },
+            { fa: "امضای مشاور", en: "Consultant signature" } ] },
+        { id: "signed", owner: "us", name: { fa: "امضاشده", en: "Signed" },
+          next: { fa: "موقت: در یک صورت‌مجلس قطعی قرار بده. قطعی: به صورت‌وضعیت اضافه کن.", en: "Temporary: put it into a final record. Final: add it to the payment application." }, checklist: [] },
+        { id: "inipc", owner: "done", name: { fa: "داخل صورت‌وضعیت / قطعی", en: "In payment app / final record" },
+          next: { fa: "تمام.", en: "Done." }, checklist: [] }
+      ]
+    },
+    // ------------------------------------------------------------------
+    {
       id: "mos",
       icon: "📦",
       name: { fa: "ورود کالا / مصالح پای کار", en: "Materials on site" },
       hint: { fa: "کالا رسید ← زود ادعایش کن", en: "Item delivered → claim it early" },
+      matQty: true, // material + quantity → feeds the material balance
       stages: [
         { id: "delivered", owner: "us", name: { fa: "رسید به سایت", en: "Delivered" },
           next: { fa: "رسید انبار و فاکتور تأییدشده را بگیر.", en: "Get the warehouse receipt and the approved invoice." },
@@ -89,7 +138,7 @@ window.CC_CONFIG = {
       icon: "💰",
       name: { fa: "قیمت جدید / کار اضافه", en: "New rates / variations" },
       hint: { fa: "از تهیه تا ابلاغ کارفرما", en: "From draft to client notification" },
-      amounts: true,
+      amounts: true, adjust: true, canRemove: true, woLink: true,
       disciplineField: true, // asks discipline + responsible person
       stages: [
         { id: "draft", owner: "us", name: { fa: "در دست تهیه", en: "In preparation" },
@@ -101,6 +150,7 @@ window.CC_CONFIG = {
             { fa: "نقشه / کروکی و مقادیر", en: "Drawing / sketch and quantities" },
             { fa: "آنالیز قیمت (فایل پیوست)", en: "Rate analysis (attached file)" },
             { fa: "فاکتورهای تأمین‌کننده", en: "Supplier invoices" },
+            { fa: "دستور کار", en: "Work order" },
             { fa: "کنترل داخلی", en: "Internal check" } ],
           prompt: { fa: "برای قیمت جدید «{title}» کمک کن آنالیز قیمت را آماده کنم. فاکتورها و مقادیر را می‌دهم.",
                     en: "Help me prepare the rate analysis for the new item \"{title}\". I will provide the supplier invoices and quantities." } },
@@ -163,6 +213,30 @@ window.CC_CONFIG = {
         { id: "paid", owner: "done", name: { fa: "پرداخت‌شده", en: "Paid" },
           next: { fa: "تمام.", en: "Done." }, checklist: [ { fa: "تاریخ و مبلغ پرداخت", en: "Payment date and amount" } ] }
       ]
+    },
+    // ------------------------------------------------------------------
+    {
+      id: "est",
+      icon: "🧮",
+      name: { fa: "برآورد پیمانکار جزء", en: "Subcontract estimates" },
+      hint: { fa: "حجم کار، آیتم‌ها و قیمت برای پیمانکار جزء", en: "Scope, items and price for a subcontract" },
+      disciplineField: true, canRemove: true, estimate: true, adjust: true,
+      stages: [
+        { id: "draft", owner: "us", name: { fa: "در دست تهیه", en: "In preparation" },
+          next: { fa: "آیتم‌ها، مقادیر و قیمت‌ها را وارد کن.", en: "Enter the items, quantities and rates." },
+          checklist: [
+            { fa: "محدوده کار (Scope)", en: "Scope of work" },
+            { fa: "نقشه و مقادیر", en: "Drawings and quantities" },
+            { fa: "ردیف‌های فهرست‌بها", en: "Price-list items" },
+            { fa: "دوره تعدیل مشخص شد", en: "Adjustment period selected" } ],
+          prompt: { fa: "برای برآورد «{title}» جدول آیتم‌ها را بررسی کن و قیمت‌ها و ریسک‌ها را بگو.", en: "Review the item table of the estimate \"{title}\" and comment on the rates and risks." } },
+        { id: "review", owner: "pm", name: { fa: "بررسی داخلی", en: "Internal review" },
+          next: { fa: "تأیید مدیر پروژه را بگیر.", en: "Get the project manager's approval." }, checklist: [] },
+        { id: "agreed", owner: "done", name: { fa: "توافق‌شده", en: "Agreed" },
+          next: { fa: "تمام.", en: "Done." }, checklist: [] }
+      ]
     }
-  ]
+  ],
+  // Price adjustment: default coefficient (e.g. 0.95). Change if your contract uses another value.
+  adjustK: 0.95
 };

@@ -40,6 +40,29 @@
     tBadBackup: ["Not a valid backup file", "فایل پشتیبان معتبر نیست"], tNoFile: ["File not found on this device", "فایل روی این دستگاه پیدا نشد"], tNoStore: ["Could not store {0}", "{0} ذخیره نشد"],
     tNoShareFiles: ["Text copied – this browser can't share files, attach them manually", "متن کپی شد – این مرورگر فایل نمی‌فرستد، فایل‌ها را دستی پیوست کن"], copyThis: ["Copy this prompt:", "این متن را کپی کن:"],
     phVar: ["e.g. New rate – cable tray tee 300 mm", "مثلاً قیمت جدید – سه‌راهی سینی کابل ۳۰۰"], phMos: ["e.g. LV panel MDB-01", "مثلاً تابلو برق MDB-01"], phIpc: ["e.g. Payment application No. 69", "مثلاً صورت‌وضعیت شماره ۶۹"], phExec: ["e.g. KCC-03-IN&EL-0500 – lighting, building B", "مثلاً KCC-03-IN&EL-0500 – روشنایی ساختمان B"],
+    // ---- v2 ----
+    reports: ["📊 Reports", "📊 گزارش"], materials: ["⚖️ Material balance", "⚖️ بالانس متریال"],
+    rmBtn: ["✕ Removed / merged", "✕ حذف / ادغام"], rmQ: ["Removed or merged?", "حذف شد یا ادغام؟"], rmRemoved: ["Removed", "حذف‌شده"], rmMerged: ["Merged", "ادغام‌شده"],
+    rmReason: ["Reason (who / why)", "دلیل (چه کسی / چرا)"], rmInto: ["Merged into", "ادغام در"], rmNone: ["— none —", "— هیچ —"], rmUndo: ["Undo (reopen)", "برگرداندن (باز کردن)"], rmSave: ["Save", "ذخیره"],
+    rmBy: ["{0}: {1}", "{0}: {1}"], mergedInto: ["→ merged into: {0}", "← ادغام در: {0}"],
+    wo: ["Work order", "دستور کار"], woNone: ["— no work order —", "— بدون دستور کار —"], linkedItems: ["Linked items", "موارد لینک‌شده"], notIncluded: ["⚠️ Not yet in a site report or measurement record", "⚠️ هنوز در صورت‌جلسه یا صورت‌مجلس نیامده"],
+    tempNoFinal: ["Temp. not in a final", "موقت بدون قطعی"], kind: ["Type", "نوع"], kTemp: ["Temporary", "موقت"], kFinal: ["Final", "قطعی"], inFinal: ["Goes into final record", "داخل صورت‌مجلس قطعی"], finalNone: ["— not yet —", "— هنوز نه —"],
+    tempsIn: ["Temporary records in this final ({0})", "صورت‌مجلس‌های موقت داخل این قطعی ({0})"], copyList: ["📋 Copy final list", "📋 کپی لیست قطعی"], noFinal: ["⚠️ Not yet in a final record", "⚠️ هنوز در صورت‌مجلس قطعی نیست"],
+    makeSmaj: ["📐 Create measurement record from this report", "📐 ساخت صورت‌مجلس از این صورت‌جلسه"], smajMade: ["Measurement record created", "صورت‌مجلس ساخته شد"], smajLinks: ["Measurement records: {0}", "صورت‌مجلس‌ها: {0}"],
+    material: ["Material", "متریال"], matNone: ["— no material —", "— بدون متریال —"], qty: ["Quantity", "مقدار"], rate: ["Unit rate", "فی (قیمت واحد)"], floorK: ["Floor coefficient", "ضریب طبقات"], amount: ["Amount", "مبلغ"],
+    floorHint: ["Quantity × rate × floor coefficient (1 = no coefficient)", "مقدار × فی × ضریب طبقات (۱ = بدون ضریب)"],
+    adj: ["Price adjustment", "تعدیل"], i0: ["Base index", "شاخص پایه"], in: ["Current index", "شاخص دوره"], kCoef: ["Coefficient", "ضریب"], period: ["Period", "دوره"], baseAmt: ["Base amount", "مبلغ مبنا"],
+    adjRes: ["Adjustment: {0} ({1}) → total {2}", "تعدیل: {0} ({1}) ← جمع {2}"], adjDir: ["direct +", "مستقیم +"], adjInv: ["inverse −", "معکوس −"], adjFormula: ["Formula: amount × (current − base) ÷ base × coefficient", "فرمول: مبلغ × (شاخص دوره − شاخص پایه) ÷ شاخص پایه × ضریب"],
+    items: ["Items", "آیتم‌ها"], addRow: ["+ Row", "+ ردیف"], desc: ["Description", "شرح"], unit: ["Unit", "واحد"], estTotal: ["Estimate total: {0}", "جمع برآورد: {0}"],
+    reqDocs: ["Documents requested by the consultant", "مدارک خواسته‌شده توسط مشاور"], reqQ: ["Which documents did the consultant ask for? (one per line, optional)", "مشاور چه مدارکی خواسته؟ (هر خط یکی، اختیاری)"],
+    rTitle: ["Reports", "گزارش‌ها"], rOpen: ["Open", "باز"], rDone: ["Done", "تمام"], rRemoved: ["Removed/merged", "حذف/ادغام"], rRed: ["Red", "قرمز"], rWhy: ["Why red", "چرا قرمز"],
+    whyStale: ["waiting > {0} days", "بیش از {0} روز انتظار"], whyRet: ["returned with comments", "برگشت با نظر"], byStage: ["By stage", "به تفکیک مرحله"],
+    smajTable: ["Measurement records by discipline", "صورت‌مجلس‌ها به تفکیک رشته"], woOpen: ["Work orders not yet in a record: {0}", "دستور کارهای بدون صورت‌جلسه/صورت‌مجلس: {0}"],
+    varAmt: ["New rates – claimed {0} · approved {1}", "قیمت جدید – ادعا {0} · تأیید {1}"],
+    matTitle: ["Material balance", "بالانس متریال"], matSub: ["Received is the sum of “Materials on site” items; installed is the sum of final measurement records. Enter what was issued to / returned by subcontractors.", "دریافتی = جمع کارت‌های «ورود کالا»؛ نصب‌شده = جمع صورت‌مجلس‌های قطعی. تحویل به پیمانکار جزء و برگشتی را وارد کن."],
+    matName: ["Material name", "نام متریال"], received: ["Received", "دریافتی"], issued: ["Issued to subcontractor", "تحویل به پیمانکار جزء"], returnedQ: ["Returned", "برگشتی"], installed: ["Installed", "نصب‌شده"],
+    allowW: ["Allowed wastage %", "درصد پرت مجاز"], stock: ["Our stock", "موجودی ما"], waste: ["Wastage", "پرت"], ok: ["✓ Acceptable", "✓ قابل قبول"], notOk: ["✗ Over the limit", "✗ بیش از حد مجاز"],
+    matAdd: ["Add material", "افزودن متریال"], matRecord: ["📋 Copy balance record", "📋 کپی صورت‌مجلس بالانس"], matDel: ["Delete material", "حذف متریال"], noMat: ["No materials yet. Press + to add one (e.g. Cable 4×16 mm², m).", "هنوز متریالی نیست. + را بزن (مثلاً کابل ۴×۱۶، متر)."],
     owners: [{ us: "Us", site: "Site engineer", consultant: "Consultant", pm: "Project manager", client: "Client", done: "Done" }, { us: "ما", site: "مهندس اجرا", consultant: "مشاور", pm: "مدیر طرح", client: "کارفرما", done: "تمام" }]
   };
   const u = (k, ...a) => { const v = U[k] ? U[k][L === "fa" ? 1 : 0] : k; return typeof v === "string" ? v.replace(/\{(\d)\}/g, (_, i) => a[i] ?? "") : v; };
@@ -83,8 +106,8 @@
   const fileChip = f => `<span class="chip"><a data-fopen="${f.id}">${/^image/.test(f.type) ? "🖼" : /pdf/.test(f.type) ? "📄" : "📎"} ${esc(f.name)}</a> <span class="muted">${kb(f.size)}</span> <a data-fdel="${f.id}" aria-label="Remove">✕</a></span>`;
 
   function load() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.cards) return d; } catch (e) {}
-    return { cards: [], seq: 1 };
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.cards) { d.mat = d.mat || []; return d; } } catch (e) {}
+    return { cards: [], seq: 1, mat: [] };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast(u("tNoSave")); } }
   function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
@@ -97,21 +120,105 @@
     const t = track(c.track), i = stageIdx(c), st = t.stages[i];
     const list = st.checklist || [], ticks = (c.checks[st.id] || []);
     const missing = list.filter((_, k) => !ticks[k]).length;
-    const last = i === t.stages.length - 1;
+    const last = i === t.stages.length - 1 || !!c.closed;
     const age = days(c.stageDate);
     const stale = !last && age > C.staleDays;
-    const owner = c.returned ? "us" : (st.owner || "");
-    const label = c.returned ? u("retLabel") : tr(st.name);
-    const nextTxt = c.returned ? u("retNext") : tr(st.next);
+    const owner = c.closed ? "" : c.returned ? "us" : (st.owner || "");
+    const label = c.closed ? u(c.closed.type === "merged" ? "rmMerged" : "rmRemoved") : c.returned ? u("retLabel") : (t.smaj ? (c.kind === "final" ? u("kFinal") : u("kTemp")) + " · " : "") + tr(st.name);
+    const nextTxt = c.closed ? (c.closed.reason || "") : c.returned ? u("retNext") : tr(st.next);
     return { t, i, st, list, ticks, missing, last, age, stale, owner, label, nextTxt };
   }
 
   // ---------- rendering ----------
   function render() {
     $("#nav").innerHTML = [`<button data-v="home" class="${view === "home" ? "on" : ""}">${u("overview")}</button>`]
-      .concat(C.tracks.map(t => `<button data-v="${t.id}" class="${view === t.id ? "on" : ""}">${t.icon} ${esc(tr(t.name))}</button>`)).join("");
-    $("#fab").style.display = view === "home" ? "none" : "block";
-    $("#main").innerHTML = view === "home" ? homeHTML() : trackHTML(track(view));
+      .concat(C.tracks.map(t => `<button data-v="${t.id}" class="${view === t.id ? "on" : ""}">${t.icon} ${esc(tr(t.name))}</button>`))
+      .concat([`<button data-v="mat" class="${view === "mat" ? "on" : ""}">${u("materials")}</button>`, `<button data-v="rep" class="${view === "rep" ? "on" : ""}">${u("reports")}</button>`]).join("");
+    $("#fab").style.display = (view === "home" || view === "rep") ? "none" : "block";
+    $("#main").innerHTML = view === "home" ? homeHTML() : view === "rep" ? reportsHTML() : view === "mat" ? matHTML() : trackHTML(track(view));
+    if (view === "mat") bindMat();
+  }
+
+  // ---------- v2 helpers ----------
+  const num = v => Number(String(v ?? "").replace(/[^\d.\-]/g, "")) || 0;
+  const cardsOf = tid => db.cards.filter(c => c.track === tid);
+  const byId = id => db.cards.find(x => x.id === id);
+  const smajAmt = c => num(c.qty) * num(c.rate) * (c.floorK === undefined || c.floorK === "" ? 1 : num(c.floorK));
+  const estTotal = c => (c.rows || []).reduce((a, r) => a + num(r.q) * num(r.r), 0);
+  function adjCalc(c) {
+    const a = c.adj || {}, base = c.track === "est" ? estTotal(c) : num(c.approved) || num(c.claimed);
+    const i0 = num(a.i0), i1 = num(a.in), k = a.k === undefined || a.k === "" ? C.adjustK : num(a.k);
+    if (!base || !i0 || !i1) return null;
+    const v = base * (i1 - i0) / i0 * k; return { base, v, total: base + v };
+  }
+  // material balance numbers for one material row
+  function matCalc(m) {
+    const rec = cardsOf("mos").filter(c => c.mat === m.id).reduce((a, c) => a + num(c.qty), 0) + num(m.recX);
+    const inst = cardsOf("smaj").filter(c => c.mat === m.id && c.kind === "final" && !c.closed).reduce((a, c) => a + num(c.qty), 0) + num(m.instX);
+    const iss = num(m.issued), ret = num(m.ret), net = iss - ret, waste = net - inst;
+    const wp = inst ? 100 * waste / inst : 0, ok = wp <= num(m.allow);
+    return { rec, inst, iss, ret, stock: rec - iss + ret, waste, wp, ok };
+  }
+  function redWhy(c) { const s = cardState(c), w = []; if (s.stale) w.push(u("whyStale", C.staleDays)); if (c.returned) w.push(u("whyRet")); return w; }
+
+  function reportsHTML() {
+    let h = `<div class="card"><h3>${u("rTitle")}</h3><div class="muted">${new Date().toLocaleDateString()}</div></div>`;
+    // KPI table per track
+    h += `<div class="card" style="overflow-x:auto"><table class="sum"><tr><th></th><th>${u("total")}</th><th>${u("rOpen")}</th><th>${u("rDone")}</th><th>${u("rRemoved")}</th><th>${u("rRed")}</th></tr>` +
+      C.tracks.map(t => { const cs = cardsOf(t.id), st = cs.map(c => ({ c, s: cardState(c) }));
+        return `<tr><td>${t.icon} ${esc(tr(t.name))}</td><td><b>${cs.length}</b></td><td>${st.filter(x => !x.s.last).length}</td><td>${st.filter(x => x.s.last && !x.c.closed).length}</td><td>${cs.filter(c => c.closed).length}</td><td class="r">${st.filter(x => !x.s.last && (x.s.stale || x.c.returned)).length}</td></tr>`; }).join("") + `</table></div>`;
+    // red items + why
+    const red = db.cards.filter(c => !cardState(c).last && redWhy(c).length);
+    if (red.length) h += `<div class="card"><b>${u("rWhy")}</b>` + red.map(c => `<div class="chk" data-open="${c.id}"><div class="sp"><b>${esc(c.title)}</b><div class="muted">${track(c.track).icon} ${redWhy(c).join(" · ")}</div></div></div>`).join("") + `</div>`;
+    // bar chart by stage per track
+    C.tracks.forEach(t => { const cs = cardsOf(t.id).filter(c => !c.closed); if (!cs.length) return; const mx = Math.max(1, ...t.stages.map(s => cs.filter(c => c.stage === s.id).length));
+      h += `<div class="card"><b>${t.icon} ${esc(tr(t.name))} – ${u("byStage")}</b>` + t.stages.map(s => { const n = cs.filter(c => c.stage === s.id).length;
+        return `<div class="bar"><span class="bl">${esc(tr(s.name))}</span><span class="bt"><span style="width:${100 * n / mx}%"></span></span><b>${n}</b></div>`; }).join("") + `</div>`; });
+    // measurement records temp vs final by discipline
+    const sm = cardsOf("smaj").filter(c => !c.closed);
+    if (sm.length) { const ds = [...new Set(sm.map(c => c.disc || "—"))];
+      h += `<div class="card" style="overflow-x:auto"><b>${u("smajTable")}</b><table class="sum"><tr><th></th><th>${u("kTemp")}</th><th>${u("tempNoFinal")}</th><th>${u("kFinal")}</th></tr>` +
+        ds.map(d => { const x = sm.filter(c => (c.disc || "—") === d), tm = x.filter(c => c.kind !== "final");
+          return `<tr><td>${esc(d)}</td><td>${tm.length}</td><td class="r">${tm.filter(c => !c.parent).length}</td><td>${x.filter(c => c.kind === "final").length}</td></tr>`; }).join("") + `</table></div>`; }
+    const wos = cardsOf("wo").filter(c => !c.closed && !woLinked(c).length);
+    if (cardsOf("wo").length) h += `<div class="card"><b>${u("woOpen", wos.length)}</b>${wos.map(c => `<div class="chk" data-open="${c.id}"><div class="sp">${esc(c.title)}</div></div>`).join("")}</div>`;
+    const vs = cardsOf("var").filter(c => !c.closed);
+    if (vs.length) h += `<div class="card"><b>${u("varAmt", short(vs.reduce((a, c) => a + num(c.claimed), 0)), short(vs.reduce((a, c) => a + num(c.approved), 0)))}</b></div>`;
+    return h;
+  }
+  const woLinked = w => db.cards.filter(c => c.wo === w.id);
+
+  function matHTML() {
+    let h = `<div class="card"><h3>${u("matTitle")}</h3><div class="muted">${u("matSub")}</div></div>`;
+    if (!db.mat.length) return h + `<div class="empty">${u("noMat")}</div>`;
+    return h + db.mat.map(m => { const r = matCalc(m);
+      return `<div class="card" data-mat="${m.id}"><div class="row"><b class="sp">${esc(m.name)} <span class="muted">(${esc(m.unit || "")})</span></b>${r.inst ? `<span class="badge ${r.ok ? "" : "red"}">${r.ok ? u("ok") : u("notOk")}</span>` : ""}</div>
+        <div class="amts"><label>${u("received")}</label><input value="${money(r.rec)}" disabled>
+        <label>${u("issued")}</label><input inputmode="decimal" data-mf="issued" value="${esc(m.issued || "")}">
+        <label>${u("returnedQ")}</label><input inputmode="decimal" data-mf="ret" value="${esc(m.ret || "")}">
+        <label>${u("installed")}</label><input value="${money(r.inst)}" disabled>
+        <label>${u("allowW")}</label><input inputmode="decimal" data-mf="allow" value="${esc(m.allow || "")}"></div>
+        <div class="grid3"><div><span class="muted">${u("stock")}</span><b>${money(r.stock)}</b></div><div><span class="muted">${u("waste")}</span><b>${money(r.waste)}</b></div><div><span class="muted">%</span><b>${r.inst ? r.wp.toFixed(1) + "%" : "–"}</b></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn small sec" data-mrec>${u("matRecord")}</button><span class="sp"></span><button class="btn small danger" data-mdel>${u("matDel")}</button></div></div>`; }).join("");
+  }
+  function matText(m) {
+    const r = matCalc(m), FA = L === "fa";
+    return (FA ? `صورت‌مجلس بالانس متریال – ${m.name} (${m.unit || ""})\n` : `Material balance record – ${m.name} (${m.unit || ""})\n`) +
+      [[u("received"), r.rec], [u("issued"), r.iss], [u("returnedQ"), r.ret], [u("installed"), r.inst], [u("stock"), r.stock], [u("waste"), r.waste]].map(([k, v]) => `${k}: ${money(v)}`).join("\n") +
+      `\n${u("waste")} %: ${r.inst ? r.wp.toFixed(1) : "–"}% · ${u("allowW")}: ${m.allow || 0}% → ${r.ok ? u("ok") : u("notOk")}\n${u("date")}: ${today()}`;
+  }
+  function bindMat() {
+    document.querySelectorAll("[data-mat]").forEach(el => { const m = db.mat.find(x => x.id === el.dataset.mat);
+      el.querySelectorAll("[data-mf]").forEach(i => i.onchange = () => { m[i.dataset.mf] = i.value.replace(/[^\d.]/g, ""); save(); render(); });
+      el.querySelector("[data-mrec]").onclick = () => copy(matText(m));
+      el.querySelector("[data-mdel]").onclick = () => { if (confirmDel()) { db.mat = db.mat.filter(x => x !== m); save(); render(); } }; });
+  }
+  function newMat() {
+    sheet(`<div class="row"><h3 class="sp" style="margin:0">${u("matAdd")}</h3><button class="btn small sec" data-close>${u("close")}</button></div>
+      <label>${u("matName")}</label><input data-f="n"><label>${u("unit")}</label><input data-f="u" placeholder="m / pcs / kg"><label>${u("allowW")}</label><input inputmode="decimal" data-f="a">
+      <div class="row"><span class="sp"></span><button class="btn" data-ok>${u("add")}</button></div>`, root => {
+      root.querySelector("[data-ok]").onclick = () => { const n = root.querySelector("[data-f=n]").value.trim(); if (!n) return;
+        db.mat.push({ id: "m" + Date.now(), name: n, unit: root.querySelector("[data-f=u]").value.trim(), allow: root.querySelector("[data-f=a]").value.replace(/[^\d.]/g, "") }); save(); closeSheet(); render(); }; });
   }
 
   function homeHTML() {
@@ -154,11 +261,16 @@
     return h + cs.map(c => {
       const s = cardState(c), pct = Math.round(100 * s.i / (t.stages.length - 1));
       return `<div class="card" data-open="${c.id}"><div class="row"><b class="sp">${esc(c.title)}</b>
-        <span class="badge ${c.returned ? "red" : s.last ? "" : s.stale ? "red" : s.missing ? "warn" : ""}">${esc(s.label)}</span></div>
+        <span class="badge ${c.closed ? "grey" : c.returned ? "red" : s.last ? "" : s.stale ? "red" : s.missing ? "warn" : ""}">${esc(s.label)}</span></div>
         ${(c.disc || c.resp || s.owner) ? `<div class="muted">${c.disc ? esc(c.disc) : ""}${c.resp ? " · 👤 " + esc(c.resp) : ""}${s.owner && !s.last ? ` · ${u("ball")}: <b>${esc(ownerName(s.owner))}</b>` : ""}</div>` : ""}
         <div class="prog"><div style="width:${pct}%"></div></div>
         <div class="muted">${s.last ? u("completed") : `→ ${esc(s.nextTxt)}`}${s.missing && !s.last ? u("docsMissing", s.missing) : ""}${s.stale ? u("daysWaiting", s.age) : ""}</div>
-        ${c.linkedFrom ? `<div class="muted">${u("fromReport", esc((db.cards.find(x => x.id === c.linkedFrom) || {}).title || ""))}</div>` : ""}</div>`;
+        ${c.linkedFrom ? `<div class="muted">${u("fromReport", esc((db.cards.find(x => x.id === c.linkedFrom) || {}).title || ""))}</div>` : ""}
+        ${c.closed && c.closed.to ? `<div class="muted">${u("mergedInto", esc((byId(c.closed.to) || {}).title || ""))}</div>` : ""}
+        ${t.smaj && c.kind !== "final" && !c.closed ? `<div class="muted">${c.parent ? "🔗 " + u("inFinal") + ": " + esc((byId(c.parent) || {}).title || "") : `<span style="color:var(--r)">${u("noFinal")}</span>`}</div>` : ""}
+        ${t.smaj && c.kind === "final" ? `<div class="muted">${u("tempsIn", cardsOf("smaj").filter(x => x.parent === c.id).length)}${c.qty ? " · " + u("amount") + ": " + money(smajAmt(c)) : ""}</div>` : ""}
+        ${t.id === "wo" && !c.closed ? `<div class="muted">${woLinked(c).length ? u("linkedItems") + ": " + woLinked(c).length : `<span style="color:var(--r)">${u("notIncluded")}</span>`}</div>` : ""}
+        ${t.estimate ? `<div class="muted">${u("estTotal", money(estTotal(c)))}</div>` : ""}</div>`;
     }).join("");
   }
 
@@ -181,6 +293,7 @@
       `<div class="chk"><input type="checkbox" data-chk="${k}" ${s.ticks[k] ? "checked" : ""}><div class="sp"><span>${esc(tr(it))}</span>
         <div>${(c.files || []).filter(f => f.stage === s.st.id && f.item == k).map(fileChip).join("")}</div></div>
         <label class="btn small sec" style="margin:0" title="${u("attachDoc")}">📎<input type="file" multiple data-fitem="${k}" style="display:none"></label></div>`).join("");
+    h += extraHTML(c, s);
     h += `<div style="margin:12px 0"><button class="btn" data-share>${u("sendAI")}</button> <button class="btn small sec" data-ai>${u("copyText")}</button>
       <div class="muted">${u("sendAIsub")}</div></div>`;
     if (t.amounts || t.ipc) {
@@ -201,15 +314,19 @@
       <div class="row" style="margin-top:6px">${s.i > 0 ? `<button class="btn sec" data-back>${u("back")}</button>` : ""}<span class="sp"></span>
       ${!s.last ? `<button class="btn" data-adv>${s.missing ? u("nextMissing") : u("next")}</button>` : ""}</div>
       <div style="margin-top:14px"><b>${u("history")}</b>${(c.hist || []).slice().reverse().map(x => `<div class="hist">${esc(x)}</div>`).join("")}</div>
-      <div style="margin-top:14px"><button class="btn small danger" data-del>${u("del")}</button></div>`;
+      <div style="margin-top:14px" class="row">${t.canRemove ? `<button class="btn small sec" data-rm>${c.closed ? u("rmUndo") : u("rmBtn")}</button>` : ""}<span class="sp"></span><button class="btn small danger" data-del>${u("del")}</button></div>`;
     sheet(h, root => {
+      bindExtra(root, c, s, id);
       root.querySelectorAll("[data-chk]").forEach(b => b.onchange = () => { (c.checks[s.st.id] = c.checks[s.st.id] || [])[b.dataset.chk] = b.checked; save(); render(); });
       root.querySelectorAll("[data-amt]").forEach(b => b.onchange = () => { c[b.dataset.amt] = b.value.replace(/[^\d.]/g, ""); log(c, b.previousElementSibling.textContent + ": " + money(c[b.dataset.amt])); save(); render(); openCard(id); });
       const n = root.querySelector("[data-notes]"); n.onchange = () => { c.notes = n.value; save(); };
       const ai = root.querySelector("[data-ai]"); if (ai) ai.onclick = () => copy(buildPrompt(c, s));
       root.querySelector("[data-share]").onclick = () => shareAI(c, s);
       const asb = root.querySelector("[data-asb]"); if (asb) asb.onchange = () => { c.asbuiltPending = !asb.checked; log(c, "Added to as-built"); save(); render(); openCard(id); };
-      const rt = root.querySelector("[data-ret]"); if (rt) rt.onclick = () => { c.returned = true; c.rev = (c.rev || 0) + 1; c.stageDate = today(); log(c, "↩ Returned with comments (rev " + c.rev + ")"); save(); render(); openCard(id); };
+      const rt = root.querySelector("[data-ret]"); if (rt) rt.onclick = () => { const q = window.prompt(u("reqQ"), "");
+        if (q === null) return; c.returned = true; c.rev = (c.rev || 0) + 1; c.stageDate = today();
+        q.split("\n").map(x => x.trim()).filter(Boolean).forEach(x => (c.reqDocs = c.reqDocs || []).push({ t: x, ok: false, rev: c.rev }));
+        log(c, "↩ Returned with comments (rev " + c.rev + ")"); save(); render(); openCard(id); };
       const rs = root.querySelector("[data-resub]"); if (rs) rs.onclick = () => { c.returned = false; c.stageDate = today(); log(c, "Resubmitted (rev " + c.rev + ")"); save(); render(); openCard(id); };
       const aiR = root.querySelector("[data-aiR]"); if (aiR) aiR.onclick = () => copy(tr(s.st.returnPrompt).replace(/\{title\}/g, c.title));
       const adv = root.querySelector("[data-adv]"); if (adv) adv.onclick = () => move(c, 1);
@@ -220,6 +337,73 @@
       root.querySelectorAll("[data-fdel]").forEach(a => a.onclick = async () => { const f = c.files.find(x => x.id === a.dataset.fdel); if (!f || !window.confirm(u("removeQ", f.name))) return; await FS.del(f.id).catch(() => {}); c.files = c.files.filter(x => x !== f); log(c, u("removed", f.name)); save(); render(); openCard(id); });
       root.querySelector("[data-del]").onclick = async () => { if (confirmDel()) { for (const f of c.files || []) await FS.del(f.id).catch(() => {}); db.cards = db.cards.filter(x => x.id !== id); save(); closeSheet(); render(); } };
     });
+  }
+  // ---------- v2 card sections ----------
+  const opt = (v, txt, sel) => `<option value="${esc(v)}" ${sel ? "selected" : ""}>${esc(txt)}</option>`;
+  function extraHTML(c, s) {
+    const t = s.t; let h = "";
+    if (c.reqDocs && c.reqDocs.length) h += `<div style="margin-top:8px"><b>${u("reqDocs")}</b></div>` + c.reqDocs.map((d, k) =>
+      `<label class="chk"><input type="checkbox" data-req="${k}" ${d.ok ? "checked" : ""}><span>${esc(d.t)} <span class="muted">(rev ${d.rev})</span></span></label>`).join("");
+    if (t.woLink) h += `<label style="display:block;margin-top:8px">${u("wo")}</label><select data-x="wo">${opt("", u("woNone"))}${cardsOf("wo").map(w => opt(w.id, w.title, c.wo === w.id)).join("")}</select>`;
+    if (t.id === "wo") { const li = woLinked(c);
+      h += `<div style="margin-top:8px"><b>${u("linkedItems")}</b></div>` + (li.length ? li.map(x => `<div class="chk" data-go="${x.id}"><div class="sp">${track(x.track).icon} ${esc(x.title)} <span class="muted">· ${esc(cardState(x).label)}</span></div></div>`).join("") : `<div class="muted" style="color:var(--r)">${u("notIncluded")}</div>`); }
+    if (t.makeSmaj) { const sm = cardsOf("smaj").filter(x => x.linkedFrom === c.id);
+      if (sm.length) h += `<div class="muted" style="margin-top:6px">${u("smajLinks", sm.map(x => esc(x.title)).join(", "))}</div>`;
+      h += `<button class="btn small sec" data-mksmaj style="margin:8px 0">${u("makeSmaj")}</button>`; }
+    if (t.smaj) {
+      h += `<div class="row" style="margin-top:8px"><div class="sp"><label>${u("kind")}</label><select data-x="kind">${opt("temp", u("kTemp"), c.kind !== "final")}${opt("final", u("kFinal"), c.kind === "final")}</select></div>`;
+      if (c.kind !== "final") h += `<div class="sp"><label>${u("inFinal")}</label><select data-x="parent">${opt("", u("finalNone"))}${cardsOf("smaj").filter(x => x.kind === "final" && x.id !== c.id).map(x => opt(x.id, x.title, c.parent === x.id)).join("")}</select></div>`;
+      h += `</div>`;
+      if (c.kind === "final") { const tm = cardsOf("smaj").filter(x => x.parent === c.id);
+        h += `<div><b>${u("tempsIn", tm.length)}</b></div>` + tm.map(x => `<div class="chk" data-go="${x.id}"><div class="sp">${esc(x.title)}${x.ref ? " · " + esc(x.ref) : ""}<span class="muted"> · ${money(x.qty)} · ${esc(cardState(x).label)}</span></div></div>`).join("") +
+          (tm.length ? `<button class="btn small sec" data-flist style="margin:8px 0">${u("copyList")}</button>` : ""); }
+      h += `<div class="amts"><label>${u("qty")}</label><input inputmode="decimal" data-n="qty" value="${esc(c.qty || "")}"><label>${u("rate")}</label><input inputmode="decimal" data-n="rate" value="${esc(c.rate || "")}">
+        <label>${u("floorK")}</label><input inputmode="decimal" data-n="floorK" value="${esc(c.floorK ?? "")}" placeholder="1"><label>${u("amount")}</label><input value="${money(smajAmt(c))}" disabled></div><div class="muted">${u("floorHint")}</div>`;
+    }
+    if (t.smaj || t.matQty) {
+      h += `<div class="row"><div class="sp"><label>${u("material")}</label><select data-x="mat">${opt("", u("matNone"))}${db.mat.map(m => opt(m.id, m.name + (m.unit ? " (" + m.unit + ")" : ""), c.mat === m.id)).join("")}</select></div>` +
+        (t.matQty ? `<div class="sp"><label>${u("qty")}</label><input inputmode="decimal" data-n="qty" value="${esc(c.qty || "")}"></div>` : "") + `</div>`;
+    }
+    if (t.estimate) { const rows = c.rows || [];
+      h += `<div style="margin-top:8px"><b>${u("items")}</b></div><div style="overflow-x:auto"><table class="sum est"><tr><th>${u("desc")}</th><th>${u("unit")}</th><th>${u("qty")}</th><th>${u("rate")}</th><th>${u("amount")}</th><th></th></tr>` +
+        rows.map((r, k) => `<tr><td><input data-row="${k}" data-k="d" value="${esc(r.d || "")}"></td><td><input data-row="${k}" data-k="u" value="${esc(r.u || "")}"></td><td><input inputmode="decimal" data-row="${k}" data-k="q" value="${esc(r.q || "")}"></td><td><input inputmode="decimal" data-row="${k}" data-k="r" value="${esc(r.r || "")}"></td><td>${money(num(r.q) * num(r.r))}</td><td><a data-rdel="${k}">✕</a></td></tr>`).join("") +
+        `</table></div><div class="row"><button class="btn small sec" data-radd>${u("addRow")}</button><span class="sp"></span><b>${u("estTotal", money(estTotal(c)))}</b></div>`; }
+    if (t.adjust) { const a = c.adj || {}, r = adjCalc(c);
+      h += `<div style="margin-top:10px"><b>${u("adj")}</b></div><div class="amts"><label>${u("period")}</label><input data-a="p" value="${esc(a.p || "")}" placeholder="1405-Q1">
+        <label>${u("i0")}</label><input inputmode="decimal" data-a="i0" value="${esc(a.i0 || "")}"><label>${u("in")}</label><input inputmode="decimal" data-a="in" value="${esc(a.in || "")}">
+        <label>${u("kCoef")}</label><input inputmode="decimal" data-a="k" value="${esc(a.k ?? "")}" placeholder="${C.adjustK}"></div><div class="muted">${u("adjFormula")}</div>` +
+        (r ? `<div class="badge ${r.v >= 0 ? "" : "warn"}">${u("adjRes", money(r.v), r.v >= 0 ? u("adjDir") : u("adjInv"), money(r.total))}</div>` : ""); }
+    if (c.closed) h += `<div class="next" style="background:#eee;color:#333">${u(c.closed.type === "merged" ? "rmMerged" : "rmRemoved")}${c.closed.reason ? ": " + esc(c.closed.reason) : ""}${c.closed.to ? "<br>" + u("mergedInto", esc((byId(c.closed.to) || {}).title || "")) : ""}</div>`;
+    return h;
+  }
+  function bindExtra(root, c, s, id) {
+    const re = () => { save(); render(); openCard(id); };
+    root.querySelectorAll("[data-req]").forEach(b => b.onchange = () => { c.reqDocs[b.dataset.req].ok = b.checked; save(); });
+    root.querySelectorAll("[data-x]").forEach(b => b.onchange = () => { const k = b.dataset.x; c[k] = b.value; if (k === "kind" && b.value === "final") c.parent = "";
+      log(c, k + ": " + (b.options[b.selectedIndex] || {}).text); if (k === "parent" && b.value && c.stage === "signed") { c.stage = "inipc"; c.stageDate = today(); } re(); });
+    root.querySelectorAll("[data-n]").forEach(b => b.onchange = () => { c[b.dataset.n] = b.value.replace(/[^\d.]/g, ""); re(); });
+    root.querySelectorAll("[data-a]").forEach(b => b.onchange = () => { (c.adj = c.adj || {})[b.dataset.a] = b.dataset.a === "p" ? b.value : b.value.replace(/[^\d.]/g, ""); re(); });
+    root.querySelectorAll("[data-row]").forEach(b => b.onchange = () => { c.rows[b.dataset.row][b.dataset.k] = b.dataset.k === "q" || b.dataset.k === "r" ? b.value.replace(/[^\d.]/g, "") : b.value; re(); });
+    root.querySelectorAll("[data-rdel]").forEach(b => b.onclick = () => { c.rows.splice(Number(b.dataset.rdel), 1); re(); });
+    const ra = root.querySelector("[data-radd]"); if (ra) ra.onclick = () => { (c.rows = c.rows || []).push({}); re(); };
+    root.querySelectorAll("[data-go]").forEach(b => b.onclick = () => openCard(b.dataset.go));
+    const mk2 = root.querySelector("[data-mksmaj]"); if (mk2) mk2.onclick = () => { const x = mk("smaj", c.title, c.ref); x.linkedFrom = c.id; x.disc = c.disc; x.wo = c.wo; x.kind = "temp"; x.loc = c.loc; x.date = c.date;
+      log(x, u("createdFromReport")); toast(u("smajMade")); save(); render(); openCard(x.id); };
+    const fl = root.querySelector("[data-flist]"); if (fl) fl.onclick = () => { const tm = cardsOf("smaj").filter(x => x.parent === c.id);
+      copy(`${u("kFinal")}: ${c.title}${c.ref ? " (" + c.ref + ")" : ""}\n` + tm.map((x, k) => `${k + 1}. ${x.title}${x.ref ? " · " + x.ref : ""} · ${u("qty")}: ${money(x.qty)} · ${u("amount")}: ${money(smajAmt(x))}`).join("\n") +
+        `\n${u("total")}: ${u("qty")} ${money(tm.reduce((a, x) => a + num(x.qty), 0))} · ${u("amount")} ${money(tm.reduce((a, x) => a + smajAmt(x), 0))}`); };
+    const rm = root.querySelector("[data-rm]"); if (rm) rm.onclick = () => c.closed ? (delete c.closed, log(c, u("rmUndo")), re()) : removeSheet(c);
+  }
+  function removeSheet(c) {
+    const others = cardsOf(c.track).filter(x => x.id !== c.id && !x.closed);
+    sheet(`<div class="row"><h3 class="sp" style="margin:0">${u("rmQ")}</h3><button class="btn small sec" data-close>${u("close")}</button></div>
+      <label class="chk"><input type="radio" name="rt" value="removed" checked><span>${u("rmRemoved")}</span></label><label class="chk"><input type="radio" name="rt" value="merged"><span>${u("rmMerged")}</span></label>
+      <label>${u("rmReason")}</label><textarea rows="2" data-r></textarea>
+      <label>${u("rmInto")}</label><select data-to>${opt("", u("rmNone"))}${others.map(x => opt(x.id, x.title)).join("")}</select>
+      <div class="row"><span class="sp"></span><button class="btn" data-ok>${u("rmSave")}</button></div>`, root => {
+      root.querySelector("[data-ok]").onclick = () => { const type = root.querySelector("input[name=rt]:checked").value;
+        c.closed = { type, reason: root.querySelector("[data-r]").value.trim(), to: root.querySelector("[data-to]").value, date: today() };
+        log(c, u(type === "merged" ? "rmMerged" : "rmRemoved") + (c.closed.reason ? ": " + c.closed.reason : "")); save(); render(); openCard(c.id); }; });
   }
   function buildPrompt(c, s, task) {
     const t = s.t, nxt = t.stages[s.i + 1];
@@ -290,6 +474,8 @@
       <label>${u("filesOpt")}</label><input type="file" multiple data-f="files">`;
     if (t.disciplineField) h += `<div class="row"><div class="sp"><label>${u("discipline")}</label><select data-f="disc">${discs().map(d => `<option>${esc(d)}</option>`).join("")}</select></div>
       <div class="sp"><label>${u("preparedBy")}</label><input data-f="resp" placeholder="${u("name")}" value="${esc(db.lastResp || "")}"></div></div>`;
+    if (t.smaj) h += `<label>${u("kind")}</label><select data-f="kind">${opt("temp", u("kTemp"), true)}${opt("final", u("kFinal"))}</select>`;
+    if (t.woLink && cardsOf("wo").length) h += `<label>${u("wo")}</label><select data-f="wo">${opt("", u("woNone"))}${cardsOf("wo").map(w => opt(w.id, w.title)).join("")}</select>`;
     if (t.askExtraWork) h += `<label class="chk"><input type="checkbox" data-f="extra"><span>${u("extraWork")}</span></label>`;
     h += `<div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" data-ok>${u("add")}</button></div><div class="muted" data-err style="color:var(--r)"></div>`;
     sheet(h, root => {
@@ -299,6 +485,8 @@
         const c = mk(tid, title, g("ref").value.trim());
         c.desc = g("desc").value.trim(); c.date = g("date").value; c.loc = g("loc").value.trim();
         if (g("disc")) { c.disc = g("disc").value; c.resp = g("resp").value.trim(); db.lastResp = c.resp; }
+        if (g("kind")) c.kind = g("kind").value;
+        if (g("wo")) c.wo = g("wo").value;
         if (t.askExtraWork && g("extra").checked) {
           const v = mk("var", u("extraPrefix") + title, c.ref); v.linkedFrom = c.id; v.asbuiltPending = true; c.hasVariation = v.id; v.desc = c.desc; v.loc = c.loc; v.date = c.date;
           log(v, u("createdFromReport")); toast(u("varCreated"));
@@ -321,7 +509,7 @@
       <label style="display:block;margin-top:14px">${u("discLines")}</label><textarea rows="5" data-discs>${esc(discs().join("\n"))}</textarea>
       <button class="btn small" data-savediscs>${u("saveDisc")}</button>
       <p class="muted" style="margin-top:14px">${u("cfgNote")}</p>
-      <p class="muted">Contract Compass v1 · by Omid Eghbali</p>`;
+      <p class="muted">Contract Compass v2 · by Omid Eghbali</p>`;
     sheet(h, root => {
       root.querySelector("[data-lang]").onchange = e => { setLang(e.target.value); settings(); };
       root.querySelector("[data-savediscs]").onclick = () => { db.disciplines = root.querySelector("[data-discs]").value.split("\n").map(x => x.trim()).filter(Boolean); save(); toast(u("tDiscSaved")); render(); };
@@ -333,7 +521,7 @@
       };
       root.querySelector("[data-imp]").onchange = e => {
         const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-        r.onload = async () => { try { const d = JSON.parse(r.result); if (!d.cards) throw 0; const fd = d.fileData || {}; delete d.fileData;
+        r.onload = async () => { try { const d = JSON.parse(r.result); if (!d.cards) throw 0; d.mat = d.mat || []; const fd = d.fileData || {}; delete d.fileData;
           for (const k in fd) { const blob = await (await fetch(fd[k])).blob(); await FS.put(k, blob); } db = d; save(); closeSheet(); render(); toast(u("tRestored")); } catch (x) { toast(u("tBadBackup")); } };
         r.readAsText(f);
       };
@@ -357,7 +545,7 @@
     if (v) { view = v.dataset.v; render(); window.scrollTo(0, 0); }
   });
   document.addEventListener("change", e => { if (e.target.matches("[data-dfilter]")) { discFilter = e.target.value; render(); } });
-  $("#fab").onclick = () => newCard(view);
+  $("#fab").onclick = () => view === "mat" ? newMat() : newCard(view);
   $("#setBtn").onclick = settings;
   function setLang(l) { L = l; db.lang = l; save(); applyLang(); render(); }
   const lb = $("#langBtn"); if (lb) lb.onclick = () => { closeSheet(); setLang(L === "fa" ? "en" : "fa"); };
