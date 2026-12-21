@@ -63,6 +63,13 @@
     matName: ["Material name", "نام متریال"], received: ["Received", "دریافتی"], issued: ["Issued to subcontractor", "تحویل به پیمانکار جزء"], returnedQ: ["Returned", "برگشتی"], installed: ["Installed", "نصب‌شده"],
     allowW: ["Allowed wastage %", "درصد پرت مجاز"], stock: ["Our stock", "موجودی ما"], waste: ["Wastage", "پرت"], ok: ["✓ Acceptable", "✓ قابل قبول"], notOk: ["✗ Over the limit", "✗ بیش از حد مجاز"],
     matAdd: ["Add material", "افزودن متریال"], matRecord: ["📋 Copy balance record", "📋 کپی صورت‌مجلس بالانس"], matDel: ["Delete material", "حذف متریال"], noMat: ["No materials yet. Press + to add one (e.g. Cable 4×16 mm², m).", "هنوز متریالی نیست. + را بزن (مثلاً کابل ۴×۱۶، متر)."],
+    project: ["📁 Project", "📁 پروژه"], pTitle: ["Project & contract", "پروژه و قرارداد"], pName: ["Project name", "نام پروژه"],
+    pTerms: ["Key contract terms", "شرایط کلیدی قرارداد"], timeBar: ["Notice time bar (days)", "مهلت اعلام (روز)"], retention: ["Retention %", "درصد حسن انجام کار"],
+    mosPct: ["Materials on site %", "درصد مصالح پای کار"], ohp: ["Overheads & profit %", "بالاسری و سود %"], labour: ["Labour rate / man-hour", "نرخ نفر-ساعت"],
+    adjKp: ["Price adjustment coefficient", "ضریب تعدیل"], wasteP: ["Allowed wastage %", "درصد پرت مجاز"], pNotes: ["Other key clauses (clause no. + short note)", "بندهای مهم دیگر (شماره بند + توضیح کوتاه)"],
+    pFiles: ["Contract documents", "مدارک قرارداد"], prices: ["Price list", "فهرست‌بها"], item: ["Item", "ردیف"], matRate: ["Material rate", "فی مصالح"],
+    invoices: ["Invoices", "فاکتورها"], invNo: ["Invoice no.", "شماره فاکتور"], supplier: ["Supplier", "تأمین‌کننده"], linked: ["Linked item", "کارت مرتبط"],
+    noRows: ["No rows yet.", "هنوز ردیفی نیست."], files: ["Files", "فایل‌ها"],
     owners: [{ us: "Us", site: "Site engineer", consultant: "Consultant", pm: "Project manager", client: "Client", done: "Done" }, { us: "ما", site: "مهندس اجرا", consultant: "مشاور", pm: "مدیر طرح", client: "کارفرما", done: "تمام" }]
   };
   const u = (k, ...a) => { const v = U[k] ? U[k][L === "fa" ? 1 : 0] : k; return typeof v === "string" ? v.replace(/\{(\d)\}/g, (_, i) => a[i] ?? "") : v; };
@@ -105,9 +112,10 @@
   }
   const fileChip = f => `<span class="chip"><a data-fopen="${f.id}">${/^image/.test(f.type) ? "🖼" : /pdf/.test(f.type) ? "📄" : "📎"} ${esc(f.name)}</a> <span class="muted">${kb(f.size)}</span> <a data-fdel="${f.id}" aria-label="Remove">✕</a></span>`;
 
+  function newProject() { return { name: "", terms: {}, prices: [], invoices: [], files: [], checks: {}, hist: [] }; }
   function load() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.cards) { d.mat = d.mat || []; return d; } } catch (e) {}
-    return { cards: [], seq: 1, mat: [] };
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.cards) { d.mat = d.mat || []; d.project = d.project || newProject(); return d; } } catch (e) {}
+    return { cards: [], seq: 1, mat: [], project: newProject() };
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast(u("tNoSave")); } }
   function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
@@ -133,10 +141,10 @@
   function render() {
     $("#nav").innerHTML = [`<button data-v="home" class="${view === "home" ? "on" : ""}">${u("overview")}</button>`]
       .concat(C.tracks.map(t => `<button data-v="${t.id}" class="${view === t.id ? "on" : ""}">${t.icon} ${esc(tr(t.name))}</button>`))
-      .concat([`<button data-v="mat" class="${view === "mat" ? "on" : ""}">${u("materials")}</button>`, `<button data-v="rep" class="${view === "rep" ? "on" : ""}">${u("reports")}</button>`]).join("");
-    $("#fab").style.display = (view === "home" || view === "rep") ? "none" : "block";
-    $("#main").innerHTML = view === "home" ? homeHTML() : view === "rep" ? reportsHTML() : view === "mat" ? matHTML() : trackHTML(track(view));
-    if (view === "mat") bindMat();
+      .concat([`<button data-v="proj" class="${view === "proj" ? "on" : ""}">${u("project")}</button>`, `<button data-v="mat" class="${view === "mat" ? "on" : ""}">${u("materials")}</button>`, `<button data-v="rep" class="${view === "rep" ? "on" : ""}">${u("reports")}</button>`]).join("");
+    $("#fab").style.display = (view === "home" || view === "rep" || view === "proj") ? "none" : "block";
+    $("#main").innerHTML = view === "home" ? homeHTML() : view === "rep" ? reportsHTML() : view === "mat" ? matHTML() : view === "proj" ? projHTML() : trackHTML(track(view));
+    if (view === "mat") bindMat(); if (view === "proj") bindProj();
   }
 
   // ---------- v2 helpers ----------
@@ -147,7 +155,7 @@
   const estTotal = c => (c.rows || []).reduce((a, r) => a + num(r.q) * num(r.r), 0);
   function adjCalc(c) {
     const a = c.adj || {}, base = c.track === "est" ? estTotal(c) : num(c.approved) || num(c.claimed);
-    const i0 = num(a.i0), i1 = num(a.in), k = a.k === undefined || a.k === "" ? C.adjustK : num(a.k);
+    const i0 = num(a.i0), i1 = num(a.in), k = a.k === undefined || a.k === "" ? (num((db.project.terms || {}).adjK) || C.adjustK) : num(a.k);
     if (!base || !i0 || !i1) return null;
     const v = base * (i1 - i0) / i0 * k; return { base, v, total: base + v };
   }
@@ -188,6 +196,40 @@
   }
   const woLinked = w => db.cards.filter(c => c.wo === w.id);
 
+  function projHTML() {
+    const P = db.project, T = P.terms || {};
+    const tf = [["timeBar", "timeBar"], ["retention", "retention"], ["mosPct", "mosPct"], ["ohp", "ohp"], ["labour", "labour"], ["adjK", "adjKp"], ["waste", "wasteP"]];
+    let h = `<div class="card"><h3>${u("pTitle")}</h3><label>${u("pName")}</label><input data-pn value="${esc(P.name || "")}"></div>`;
+    h += `<div class="card"><b>${u("pTerms")}</b><div class="amts">` + tf.map(([k, l]) => `<label>${u(l)}</label><input inputmode="decimal" data-pt="${k}" value="${esc(T[k] || "")}">`).join("") + `</div>
+      <label>${u("pNotes")}</label><textarea rows="4" data-pt="notes">${esc(T.notes || "")}</textarea>
+      <div class="row" style="margin-top:6px"><b class="sp">${u("pFiles")} (${(P.files || []).length})</b><label class="btn small sec" style="margin:0">${u("attachFiles")}<input type="file" multiple data-pf style="display:none"></label></div>
+      <div>${(P.files || []).map(fileChip).join("") || `<span class="muted">${u("filesHint")}</span>`}</div></div>`;
+    const pr = P.prices || [];
+    h += `<div class="card"><b>${u("prices")} (${pr.length})</b><div style="overflow-x:auto"><table class="sum est"><tr><th>${u("item")}</th><th>${u("desc")}</th><th>${u("unit")}</th><th>${u("rate")}</th><th>${u("matRate")}</th><th></th></tr>` +
+      pr.map((r, k) => `<tr>${["i", "d", "u", "r", "m"].map(f => `<td><input data-pr="${k}" data-k="${f}" ${f === "r" || f === "m" ? 'inputmode="decimal"' : ""} value="${esc(r[f] || "")}"></td>`).join("")}<td><a data-prdel="${k}">✕</a></td></tr>`).join("") +
+      `</table></div><button class="btn small sec" data-pradd>${u("addRow")}</button></div>`;
+    const inv = P.invoices || [];
+    const cardOpts = sel => `<option value="">—</option>` + db.cards.filter(c => ["var", "mos", "exec", "wo"].includes(c.track)).map(c => `<option value="${c.id}" ${sel === c.id ? "selected" : ""}>${esc(c.title)}</option>`).join("");
+    h += `<div class="card"><b>${u("invoices")} (${inv.length})</b><div style="overflow-x:auto"><table class="sum est"><tr><th>${u("invNo")}</th><th>${u("date")}</th><th>${u("supplier")}</th><th>${u("desc")}</th><th>${u("amount")}</th><th>${u("linked")}</th><th></th></tr>` +
+      inv.map((r, k) => `<tr><td><input data-iv="${k}" data-k="n" value="${esc(r.n || "")}"></td><td><input type="date" data-iv="${k}" data-k="date" value="${esc(r.date || "")}"></td><td><input data-iv="${k}" data-k="sup" value="${esc(r.sup || "")}"></td><td><input data-iv="${k}" data-k="d" value="${esc(r.d || "")}"></td><td><input inputmode="decimal" data-iv="${k}" data-k="amt" value="${esc(r.amt || "")}"></td><td><select data-iv="${k}" data-k="card">${cardOpts(r.card)}</select></td><td><a data-ivdel="${k}">✕</a></td></tr>`).join("") +
+      `</table></div><div class="row"><button class="btn small sec" data-ivadd>${u("addRow")}</button><span class="sp"></span><b>${u("total")}: ${money(inv.reduce((a, r) => a + num(r.amt), 0))}</b></div></div>`;
+    return h;
+  }
+  function bindProj() {
+    const P = db.project, m = $("#main"), re = () => { save(); render(); };
+    m.querySelector("[data-pn]").onchange = e => { P.name = e.target.value; save(); };
+    m.querySelectorAll("[data-pt]").forEach(i => i.onchange = () => { (P.terms = P.terms || {})[i.dataset.pt] = i.dataset.pt === "notes" ? i.value : i.value.replace(/[^\d.]/g, ""); save(); });
+    const pf = m.querySelector("[data-pf]"); pf.onchange = async () => { await addFiles(P, pf.files); render(); };
+    m.querySelectorAll("[data-fopen]").forEach(a => a.onclick = () => openFile(a.dataset.fopen));
+    m.querySelectorAll("[data-fdel]").forEach(a => a.onclick = async () => { const f = P.files.find(x => x.id === a.dataset.fdel); if (!f || !window.confirm(u("removeQ", f.name))) return; await FS.del(f.id).catch(() => {}); P.files = P.files.filter(x => x !== f); re(); });
+    m.querySelectorAll("[data-pr]").forEach(i => i.onchange = () => { P.prices[i.dataset.pr][i.dataset.k] = (i.dataset.k === "r" || i.dataset.k === "m") ? i.value.replace(/[^\d.]/g, "") : i.value; save(); });
+    m.querySelectorAll("[data-prdel]").forEach(a => a.onclick = () => { P.prices.splice(Number(a.dataset.prdel), 1); re(); });
+    m.querySelector("[data-pradd]").onclick = () => { (P.prices = P.prices || []).push({}); re(); };
+    m.querySelectorAll("[data-iv]").forEach(i => i.onchange = () => { P.invoices[i.dataset.iv][i.dataset.k] = i.dataset.k === "amt" ? i.value.replace(/[^\d.]/g, "") : i.value; save(); });
+    m.querySelectorAll("[data-ivdel]").forEach(a => a.onclick = () => { P.invoices.splice(Number(a.dataset.ivdel), 1); re(); });
+    m.querySelector("[data-ivadd]").onclick = () => { (P.invoices = P.invoices || []).push({ date: today() }); re(); };
+  }
+
   function matHTML() {
     let h = `<div class="card"><h3>${u("matTitle")}</h3><div class="muted">${u("matSub")}</div></div>`;
     if (!db.mat.length) return h + `<div class="empty">${u("noMat")}</div>`;
@@ -215,7 +257,7 @@
   }
   function newMat() {
     sheet(`<div class="row"><h3 class="sp" style="margin:0">${u("matAdd")}</h3><button class="btn small sec" data-close>${u("close")}</button></div>
-      <label>${u("matName")}</label><input data-f="n"><label>${u("unit")}</label><input data-f="u" placeholder="m / pcs / kg"><label>${u("allowW")}</label><input inputmode="decimal" data-f="a">
+      <label>${u("matName")}</label><input data-f="n"><label>${u("unit")}</label><input data-f="u" placeholder="m / pcs / kg"><label>${u("allowW")}</label><input inputmode="decimal" data-f="a" value="${esc((db.project.terms || {}).waste || "")}">
       <div class="row"><span class="sp"></span><button class="btn" data-ok>${u("add")}</button></div>`, root => {
       root.querySelector("[data-ok]").onclick = () => { const n = root.querySelector("[data-f=n]").value.trim(); if (!n) return;
         db.mat.push({ id: "m" + Date.now(), name: n, unit: root.querySelector("[data-f=u]").value.trim(), allow: root.querySelector("[data-f=a]").value.replace(/[^\d.]/g, "") }); save(); closeSheet(); render(); }; });
@@ -509,19 +551,19 @@
       <label style="display:block;margin-top:14px">${u("discLines")}</label><textarea rows="5" data-discs>${esc(discs().join("\n"))}</textarea>
       <button class="btn small" data-savediscs>${u("saveDisc")}</button>
       <p class="muted" style="margin-top:14px">${u("cfgNote")}</p>
-      <p class="muted">Contract Compass v2 · by Omid Eghbali</p>`;
+      <p class="muted">Contract Compass v2.1 · by Omid Eghbali</p>`;
     sheet(h, root => {
       root.querySelector("[data-lang]").onchange = e => { setLang(e.target.value); settings(); };
       root.querySelector("[data-savediscs]").onclick = () => { db.disciplines = root.querySelector("[data-discs]").value.split("\n").map(x => x.trim()).filter(Boolean); save(); toast(u("tDiscSaved")); render(); };
       root.querySelector("[data-exp]").onclick = async () => {
         const out = JSON.parse(JSON.stringify(db)); out.fileData = {};
-        for (const c of db.cards) for (const f of c.files || []) { const b = await FS.get(f.id).catch(() => null); if (b) out.fileData[f.id] = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); }
+        for (const c of db.cards.concat([db.project])) for (const f of c.files || []) { const b = await FS.get(f.id).catch(() => null); if (b) out.fileData[f.id] = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); }
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
         a.download = "contract-compass-backup-" + today() + ".json"; a.click();
       };
       root.querySelector("[data-imp]").onchange = e => {
         const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-        r.onload = async () => { try { const d = JSON.parse(r.result); if (!d.cards) throw 0; d.mat = d.mat || []; const fd = d.fileData || {}; delete d.fileData;
+        r.onload = async () => { try { const d = JSON.parse(r.result); if (!d.cards) throw 0; d.mat = d.mat || []; d.project = d.project || newProject(); const fd = d.fileData || {}; delete d.fileData;
           for (const k in fd) { const blob = await (await fetch(fd[k])).blob(); await FS.put(k, blob); } db = d; save(); closeSheet(); render(); toast(u("tRestored")); } catch (x) { toast(u("tBadBackup")); } };
         r.readAsText(f);
       };
