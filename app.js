@@ -75,7 +75,16 @@
     pFiles: ["Contract documents", "مدارک قرارداد"], prices: ["Price list", "فهرست‌بها"], item: ["Item", "ردیف"], matRate: ["Material rate", "فی مصالح"],
     invoices: ["Invoices", "فاکتورها"], invNo: ["Invoice no.", "شماره فاکتور"], supplier: ["Supplier", "تأمین‌کننده"], linked: ["Linked item", "کارت مرتبط"],
     noRows: ["No rows yet.", "هنوز ردیفی نیست."], files: ["Files", "فایل‌ها"],
-    owners: [{ us: "Us", site: "Site engineer", consultant: "Consultant", pm: "Project manager", client: "Client", done: "Done" }, { us: "ما", site: "مهندس اجرا", consultant: "مشاور", pm: "مدیر طرح", client: "کارفرما", done: "تمام" }]
+    // ---- v2.3 ----
+    mgmt: ["Management report", "گزارش مدیریتی"], mgmtAll: ["Management report – whole project", "گزارش مدیریتی – کل پروژه"], xl: ["⬇ Excel", "⬇ اکسل"], xlSub: ["Excel: this section", "اکسل: همین بخش"], xlAll: ["⬇ Excel – whole project", "⬇ اکسل – کل پروژه"],
+    remain: ["Remaining", "مانده"], approvedN: ["Approved", "تأییدشده"], doneN: ["Completed", "تمام‌شده"], overdue: ["Overdue", "معطل"], withWho: ["With", "دست"], withNow: ["With whom now?", "الان دست کیست؟"], byStageDef: ["By stage: {0}", "طبق مرحله: {0}"],
+    more: ["More details ▾", "جزئیات بیشتر ▾"], less: ["Fewer details ▴", "بستن جزئیات ▴"], search: ["Search title, number, location…", "جستجو: عنوان، شماره، محل…"], fStage: ["All stages", "همه‌ی مراحل"], fWho: ["With anyone", "دست همه"], fStatus: ["Any status", "هر وضعیتی"], fKind: ["All types", "همه‌ی انواع"], fQc: ["QC: all", "QC: همه"],
+    stOpen: ["Open", "باز"], stRemoved: ["Removed / merged", "حذف / ادغام"], sAttn: ["Sort: urgent first", "ترتیب: فوری‌ترین اول"], sNew: ["Sort: newest first", "ترتیب: جدیدترین اول"], sOld: ["Sort: oldest first", "ترتیب: قدیمی‌ترین اول"], sName: ["Sort: number / title", "ترتیب: شماره / عنوان"],
+    shown: ["{0} of {1} items", "{0} از {1} مورد"], clear: ["Clear filters", "پاک کردن فیلترها"], showMore: ["Show {0} more", "{0} مورد بعدی"], noMatch: ["Nothing matches these filters.", "موردی با این فیلترها پیدا نشد."], dayN: ["{0} d", "{0} روز"], waitTop: ["Longest waiting", "بیشترین معطلی"], andMore: ["+ {0} more", "+ {0} مورد دیگر"],
+    tempNoRep: ["no report yet", "بدون صورت‌جلسه"], noDisc: ["No discipline", "بدون رشته"], section: ["Section", "بخش"], stageC: ["Stage", "مرحله"], status: ["Status", "وضعیت"], inStage: ["In stage since", "در این مرحله از"], daysC: ["Days in stage", "روز در مرحله"], yes: ["Yes", "بله"], rev: ["Revision", "بازنگری"], docsC: ["Documents missing", "مدارک ناقص"], loc: ["Location", "محل"], files2: ["Attached files", "فایل‌های پیوست"], reason: ["Removed / merged: reason", "حذف / ادغام: دلیل"],
+    fromRep: ["From site report", "از صورت‌جلسه"], xlProj: ["Project: {0}", "پروژه: {0}"], xlDate: ["Report date: {0}", "تاریخ گزارش: {0}"], xlFilter: ["Selection: {0}", "انتخاب: {0}"], xlEvery: ["all items", "همه‌ی موارد"], xlNote: ["Counts and sums are formulas: they follow the detail sheets if you change a stage, “With” or status there.", "تعدادها و جمع‌ها فرمول‌اند: اگر در برگه‌ی جزئیات مرحله، «دست» یا وضعیت را عوض کنی، این‌جا هم عوض می‌شود."],
+    xlSnap: ["Overdue = more than {0} days in one stage. Days, overdue and the waiting list are as of the report date. Approved includes completed items.", "معطل = بیش از {0} روز در یک مرحله. روزها، معطلی و فهرست انتظار مربوط به تاریخ گزارش هستند. «تأییدشده» شامل موارد تمام‌شده هم هست."], xlDet: ["Details", "جزئیات"], xlMade: ["Excel file ready", "فایل اکسل آماده شد"], xlFail: ["Could not make the Excel file", "فایل اکسل ساخته نشد"], amounts: ["Amounts", "مبلغ‌ها"], amtFinal: ["Amount, final records", "مبلغ صورت‌مجلس‌های قطعی"], openCard: ["Open", "باز"],
+    owners: [{ us: "Us", site: "Site engineer", sub: "Subcontractor", consultant: "Consultant", pm: "Project manager", client: "Client", done: "Done" }, { us: "ما", site: "مهندس اجرا", sub: "پیمانکار جزء", consultant: "مشاور", pm: "مدیر طرح", client: "کارفرما", done: "تمام" }]
   };
   const u = (k, ...a) => { const v = U[k] ? U[k][L === "fa" ? 1 : 0] : k; return typeof v === "string" ? v.replace(/\{(\d)\}/g, (_, i) => a[i] ?? "") : v; };
   const ownerName = o => (u("owners")[o] || o);
@@ -126,7 +135,6 @@
   function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
   const track = id => C.tracks.find(t => t.id === id);
   const discs = () => db.disciplines || (L === "fa" ? C.disciplinesFa : C.disciplines) || [];
-  let discFilter = "";
   const stageIdx = c => Math.max(0, track(c.track).stages.findIndex(s => s.id === c.stage));
 
   function cardState(c) {
@@ -136,7 +144,7 @@
     const last = i === t.stages.length - 1 || !!c.closed;
     const age = days(c.stageDate);
     const stale = !last && age > C.staleDays;
-    const owner = c.closed ? "" : c.returned ? "us" : (st.owner || "");
+    const owner = c.closed ? "" : last ? "done" : c.with || (c.returned ? "us" : (st.owner || ""));
     const label = c.closed ? u(c.closed.type === "merged" ? "rmMerged" : "rmRemoved") : c.returned ? u("retLabel") : (t.smaj ? (c.kind === "final" ? u("kFinal") : u("kTemp")) + " · " : "") + tr(st.name);
     const nextTxt = c.closed ? (c.closed.reason || "") : c.returned ? u("retNext") : tr(st.next);
     return { t, i, st, list, ticks, missing, last, age, stale, owner, label, nextTxt };
@@ -156,7 +164,8 @@
   // ---------- v2 helpers ----------
   const num = v => Number(String(v ?? "").replace(/[^\d.\-]/g, "")) || 0;
   const cardsOf = tid => db.cards.filter(c => c.track === tid);
-  const byId = id => db.cards.find(x => x.id === id);
+  let IX = { a: null, n: -1, m: null };
+  const byId = id => { if (IX.a !== db.cards || IX.n !== db.cards.length) IX = { a: db.cards, n: db.cards.length, m: new Map(db.cards.map(c => [c.id, c])) }; return IX.m.get(id); };
   const smajAmt = c => num(c.qty) * num(c.rate) * (c.floorK === undefined || c.floorK === "" ? 1 : num(c.floorK));
   const estTotal = c => (c.rows || []).reduce((a, r) => a + num(r.q) * num(r.r), 0);
   function adjCalc(c) {
@@ -190,19 +199,16 @@
       [["both", "rBoth"], ["tables", "rTab"], ["charts", "rCh"]].map(([k, n]) => `<button class="btn small ${repMode === k ? "" : "sec"}" data-rep="${k}">${u(n)}</button>`).join("") + `</div></div>`;
     if (!db.cards.length) return h + `<div class="empty">${u("rNoData")}</div>`;
     const live = db.cards.filter(c => !c.closed).map(c => ({ c, s: cardState(c) })), isRed = x => !x.s.last && (x.s.stale || x.c.returned);
+    h += overallHTML();
     if (G) h += `<div class="card"><b>${u("rAll")}</b>` + donut([{ t: u("rDone"), n: live.filter(x => x.s.last).length, c: GR }, { t: u("rWait"), n: live.filter(x => !x.s.last && !isRed(x)).length, c: AM }, { t: u("rRed"), n: live.filter(isRed).length, c: R }]) + `</div>`;
-    // KPI table per track
-    if (T) h += `<div class="card" style="overflow-x:auto"><table class="sum"><tr><th></th><th>${u("total")}</th><th>${u("rOpen")}</th><th>${u("rDone")}</th><th>${u("rRemoved")}</th><th>${u("rRed")}</th></tr>` +
-      C.tracks.map(t => { const cs = cardsOf(t.id), st = cs.map(c => ({ c, s: cardState(c) }));
-        return `<tr><td>${t.icon} ${esc(tr(t.name))}</td><td><b>${cs.length}</b></td><td>${st.filter(x => !x.s.last).length}</td><td>${st.filter(x => x.s.last && !x.c.closed).length}</td><td>${cs.filter(c => c.closed).length}</td><td class="r">${st.filter(isRed).length}</td></tr>`; }).join("") + `</table></div>`;
     // red items + why
     const red = db.cards.filter(c => !cardState(c).last && redWhy(c).length);
-    if (red.length) h += `<div class="card"><b>${u("rWhy")}</b>` + red.map(c => `<div class="chk" data-open="${c.id}"><div class="sp"><b>${esc(c.title)}</b><div class="muted">${track(c.track).icon} ${redWhy(c).join(" · ")}</div></div></div>`).join("") + `</div>`;
+    if (red.length) h += `<div class="card"><b>${u("rWhy")}</b>` + capped(red, c => `<div class="chk" data-open="${c.id}"><div class="sp"><b>${esc(c.title)}</b><div class="muted">${track(c.track).icon} ${redWhy(c).join(" · ")}</div></div></div>`) + `</div>`;
     // payment applications: claimed vs the latest certified amount
     const ip = cardsOf("ipc").filter(c => !c.closed && num(c.claimed)).map(c => ({ c, a: num(c.claimed), b: num(c.client) || num(c.pm) || num(c.consultant) }));
     if (ip.length) { const mx = Math.max(...ip.map(x => Math.max(x.a, x.b)));
       h += `<div class="card" style="overflow-x:auto"><b>${u("rIpc")}</b>`;
-      if (G) h += ip.map(x => `<div style="margin-top:8px">${esc(x.c.title)}</div>` + barRow(u("rClaim"), x.a, mx, short(x.a), GR) + barRow(u("rCert"), x.b, mx, x.b ? short(x.b) : "–", AM)).join("");
+      if (G) h += ip.slice(-12).map(x => `<div style="margin-top:8px">${esc(x.c.title)}</div>` + barRow(u("rClaim"), x.a, mx, short(x.a), GR) + barRow(u("rCert"), x.b, mx, x.b ? short(x.b) : "–", AM)).join("");
       if (T) h += `<table class="sum"><tr><th></th><th>${u("rClaim")}</th><th>${u("rCert")}</th><th>${u("rDiff")}</th></tr>` + ip.map(x => `<tr><td style="white-space:normal;min-width:90px">${esc(x.c.title)}</td><td>${money(x.a)}</td><td>${x.b ? money(x.b) : "–"}</td><td class="r">${x.b ? money(x.b - x.a) : "–"}</td></tr>`).join("") + `</table>`;
       h += `</div>`; }
     // QC of the executed work
@@ -211,7 +217,7 @@
       h += `<div class="card" style="overflow-x:auto"><b>${u("wqc")}</b>`;
       if (G) h += qt.map(x => `<div style="margin-top:8px">${x.t.icon} ${esc(tr(x.t.name))}</div>` + barRow(u("wqcOk"), x.ok, x.cs.length, null, GR) + barRow(u("wqcNone"), x.cs.length - x.ok - x.no, x.cs.length, null, AM) + barRow(u("wqcNo"), x.no, x.cs.length, null, R)).join("");
       if (T) h += `<table class="sum"><tr><th></th><th>${u("wqcOk")}</th><th>${u("wqcNone")}</th><th>${u("wqcNo")}</th></tr>` + qt.map(x => `<tr><td>${x.t.icon} ${esc(tr(x.t.name))}</td><td>${x.ok}</td><td>${x.cs.length - x.ok - x.no}</td><td class="r">${x.no}</td></tr>`).join("") + `</table>`;
-      h += miss.map(c => `<div class="chk" data-open="${c.id}"><div class="sp">${track(c.track).icon} ${esc(c.title)}${wqcLine(c)}</div></div>`).join("") + `</div>`; }
+      h += capped(miss, c => `<div class="chk" data-open="${c.id}"><div class="sp">${track(c.track).icon} ${esc(c.title)}${wqcLine(c)}</div></div>`) + `</div>`; }
     // cards by stage per track: chart and table
     C.tracks.forEach(t => { const cs = cardsOf(t.id).filter(c => !c.closed); if (!cs.length) return; const ns = t.stages.map(s => cs.filter(c => c.stage === s.id).length), mx = Math.max(1, ...ns);
       h += `<div class="card" style="overflow-x:auto"><b>${t.icon} ${esc(tr(t.name))} – ${u("byStage")}</b>` + (G ? t.stages.map((s, k) => barRow(esc(tr(s.name)), ns[k], mx)).join("") : "") +
@@ -223,8 +229,8 @@
       if (G) h += ds.map(x => `<div style="margin-top:8px">${esc(x.d)}</div>` + barRow(u("kTemp"), x.t, mx, null, AM) + barRow(u("kFinal"), x.f, mx, null, GR)).join("");
       if (T) h += `<table class="sum"><tr><th></th><th>${u("kTemp")}</th><th>${u("tempNoFinal")}</th><th>${u("kFinal")}</th></tr>` + ds.map(x => `<tr><td>${esc(x.d)}</td><td>${x.t}</td><td class="r">${x.n}</td><td>${x.f}</td></tr>`).join("") + `</table>`;
       h += `</div>`; }
-    const wos = cardsOf("wo").filter(c => !c.closed && !woLinked(c).length);
-    if (cardsOf("wo").length) h += `<div class="card"><b>${u("woOpen", wos.length)}</b>${wos.map(c => `<div class="chk" data-open="${c.id}"><div class="sp">${esc(c.title)}</div></div>`).join("")}</div>`;
+    const woUsed = new Set(db.cards.map(c => c.wo)), wos = cardsOf("wo").filter(c => !c.closed && !woUsed.has(c.id));
+    if (cardsOf("wo").length) h += `<div class="card"><b>${u("woOpen", wos.length)}</b>${capped(wos, c => `<div class="chk" data-open="${c.id}"><div class="sp">${esc(c.title)}</div></div>`)}</div>`;
     const vs = cardsOf("var").filter(c => !c.closed);
     if (vs.length) { const va = vs.reduce((a, c) => a + num(c.claimed), 0), vb = vs.reduce((a, c) => a + num(c.approved), 0);
       h += `<div class="card"><b>${u("varAmt", short(va), short(vb))}</b>${G && va ? barRow(u("rClaim"), va, Math.max(va, vb), short(va), GR) + barRow(u("approvedAmt"), vb, Math.max(va, vb), short(vb), AM) : ""}</div>`; }
@@ -304,8 +310,8 @@
     const alerts = open.map(c => ({ c, s: cardState(c) })).filter(x => x.s.stale || x.c.asbuiltPending)
       .sort((a, b) => b.s.age - a.s.age);
     let h = `<div class="card"><h3>${u("nextSteps")}</h3><div class="muted">${u("nextStepsSub")}</div></div>`;
-    if (alerts.length) h += `<div class="card"><h3>${u("attention")}</h3>` + alerts.map(({ c, s }) =>
-      `<div class="chk" data-open="${c.id}"><div class="sp"><b>${esc(c.title)}</b><div class="muted">${s.stale ? u("daysIn", s.age, esc(tr(s.st.name))) : ""}${c.asbuiltPending ? u("addAsbuilt") : ""}</div></div></div>`).join("") + `</div>`;
+    if (alerts.length) h += `<div class="card"><h3>${u("attention")}</h3>` + capped(alerts, ({ c, s }) =>
+      `<div class="chk" data-open="${c.id}"><div class="sp"><b>${esc(c.title)}</b><div class="muted">${s.stale ? u("daysIn", s.age, esc(tr(s.st.name))) : ""}${c.asbuiltPending ? u("addAsbuilt") : ""}</div></div></div>`) + `</div>`;
     C.tracks.forEach(t => {
       const cs = db.cards.filter(c => c.track === t.id), op = cs.filter(c => !cardState(c).last);
       h += `<div class="card" data-v="${t.id}"><div class="row"><h3 class="sp">${t.icon} ${esc(tr(t.name))}</h3><span class="badge">${u("open", op.length)}</span></div><div class="muted">${esc(tr(t.hint))}</div>`;
@@ -328,29 +334,221 @@
       ds.map(d => `<tr><td>${esc(d)}</td>${cols.map(x => `<td>${cell(d, x)}</td>`).join("")}<td class="r">${cell(d, "ret")}</td><td><b>${cs.filter(c => (c.disc || "—") === d).length}</b></td></tr>`).join("") + `</table></div>`;
   }
 
+  // ---------- v2.3: section page = management report + filters + short list → details ----------
+  const WHO = ["us", "site", "sub", "consultant", "pm", "client"], PAGE = 50, F = {};
+  let qT = 0;
+  const flt = tid => F[tid] || (F[tid] = { q: "", stage: "", who: "", disc: "", kind: "", qc: "", status: "", sort: "attn", n: PAGE, more: false });
+  const fOn = f => !!(f.q.trim() || f.stage || f.who || f.disc || f.kind || f.qc || f.status);
+  const capped = (a, fn, n = 10) => a.slice(0, n).map(fn).join("") + (a.length > n ? `<div class="muted" style="padding-top:6px">${u("andMore", a.length - n)}</div>` : "");
+  // an item counts as approved from its "okFrom" stage on (config.js); a payment application also when the client's amount is entered
+  const isOk = c => { if (c.closed) return false; const t = track(c.track), k = t.stages.findIndex(s => s.id === t.okFrom); return (t.ipc && num(c.client) > 0) || (k >= 0 && stageIdx(c) >= k); };
+  function rowOf(c) {
+    const s = cardState(c), closed = !!c.closed, done = s.last && !closed, open = !s.last;
+    return { c, s, closed, done, open, ok: isOk(c), ret: open && !!c.returned, red: open && s.stale, who: open ? s.owner : "", qc: s.t.workQC ? (wqcOf(c) || "none") : "", amt: s.t.smaj ? smajAmt(c) : s.t.estimate ? estTotal(c) : num(c.claimed) };
+  }
+  const rowsOf = tid => cardsOf(tid).map(rowOf);
+  function sums(R) {
+    const n = f => R.filter(f).length, live = R.filter(r => !r.closed);
+    return { total: R.length, open: n(r => r.open), ok: n(r => r.ok), done: n(r => r.done), ret: n(r => r.ret), red: n(r => r.red), closed: n(r => r.closed),
+      who: WHO.map(k => n(r => r.who === k)), qc: { ok: live.filter(r => r.qc === "ok").length, none: live.filter(r => r.qc === "none").length, no: live.filter(r => r.qc === "no").length } };
+  }
+  const certOf = c => num(c.client) || num(c.pm) || num(c.consultant);
+  function amtsOf(t, R) {
+    const live = R.filter(r => !r.closed).map(r => r.c), sum = f => live.reduce((a, c) => a + f(c), 0);
+    if (t.ipc) return [[u("rClaim"), sum(c => num(c.claimed))], [u("rCert"), sum(certOf)], [u("paid"), sum(c => num(c.paid))]];
+    if (t.amounts) return [[u("rClaim"), sum(c => num(c.claimed))], [u("approvedAmt"), sum(c => num(c.approved))]];
+    if (t.smaj) return [[u("amtFinal"), sum(c => c.kind === "final" ? smajAmt(c) : 0)]];
+    if (t.estimate) return [[u("total"), sum(estTotal)]];
+    return [];
+  }
+  const oldest = R => R.filter(r => r.open).sort((a, b) => b.s.age - a.s.age);
+
+  function mgmtHTML(t, R) {
+    const m = sums(R), f = flt(t.id), k = (key, v, label, bad) => `<button data-set="status" data-to="${key}" class="${bad && v ? "bad" : ""} ${(key ? f.status === key : !fOn(f)) ? "on" : ""}"><b>${v}</b>${label}</button>`;
+    let h = `<div class="card"><div class="row"><h3 class="sp">${t.icon} ${esc(tr(t.name))}</h3><button class="btn small sec" data-xl="${t.id}">${u("xl")}</button></div>
+      <div class="kp">${k("", m.total, u("total"))}${k("open", m.open, u("remain"))}${k("ok", m.ok, u("approvedN"))}${k("done", m.done, u("doneN"))}${k("ret", m.ret, u("returned"), 1)}${k("red", m.red, u("overdue"), 1)}</div>
+      <div class="who"><span class="muted">${u("withWho")}:</span>${WHO.map((w, i) => m.who[i] ? `<button data-set="who" data-to="${w}" class="${f.who === w ? "on" : ""}">${esc(ownerName(w))} <b>${m.who[i]}</b></button>` : "").join("") || `<span class="muted">–</span>`}<span class="sp"></span><button data-tog style="color:var(--g)">${u(f.more ? "less" : "more")}</button></div>`;
+    if (f.more) {
+      const live = R.filter(r => !r.closed), ns = t.stages.map(s => live.filter(r => r.c.stage === s.id).length), mx = Math.max(1, ...ns);
+      h += `<div style="margin-top:10px"><b>${u("byStage")}</b>${t.stages.map((s, i) => barRow(esc(tr(s.name)), ns[i], mx)).join("")}</div>`;
+      if (t.workQC && live.length) h += `<div style="margin-top:10px"><b>${u("wqc")}</b>${barRow(u("wqcOk"), m.qc.ok, live.length)}${barRow(u("wqcNone"), m.qc.none, live.length, null, "var(--a)")}${barRow(u("wqcNo"), m.qc.no, live.length, null, "var(--r)")}</div>`;
+      const am = amtsOf(t, R); if (am.length) { const ax = Math.max(1, ...am.map(x => x[1])); h += `<div style="margin-top:10px"><b>${u("amounts")}</b>${am.map(x => barRow(x[0], x[1], ax, short(x[1]))).join("")}</div>`; }
+      const o = oldest(R).slice(0, 5); if (o.length) h += `<div style="margin-top:10px"><b>${u("waitTop")}</b>${o.map(r => `<div class="chk" data-open="${r.c.id}"><div class="sp">${esc(r.c.title)}<div class="muted">${esc(r.s.label)} · ${u("withWho")} ${esc(ownerName(r.who))}</div></div><span class="${r.red ? "badge red" : "muted"}">${u("dayN", r.s.age)}</span></div>`).join("")}</div>`;
+      h += `<div class="muted" style="margin-top:10px">${u("stages")}: ${t.stages.map(s => esc(tr(s.name))).join(" → ")}</div>`;
+    }
+    return h + `</div>` + (f.more && t.disciplineField ? summaryHTML(t) : "");
+  }
+  function filtered(tid) {
+    const f = flt(tid), q = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let R = rowsOf(tid).filter(r => { const c = r.c;
+      if (f.stage && (c.stage !== f.stage || r.closed)) return false;
+      if (f.who && r.who !== f.who) return false;
+      if (f.disc && (c.disc || "—") !== f.disc) return false;
+      if (f.kind && (c.kind === "final" ? "final" : "temp") !== f.kind) return false;
+      if (f.qc && (r.qc !== f.qc || r.closed)) return false;
+      if (f.status && !r[f.status]) return false;
+      if (q.length) { const x = [c.title, c.ref, c.loc, c.desc, c.resp, c.disc, c.notes].join(" ").toLowerCase(); if (!q.every(w => x.includes(w))) return false; }
+      return true; });
+    const seq = c => Number(String(c.id).replace(/\D/g, "")) || 0, d = c => c.date || c.stageDate || "";
+    const rank = r => r.closed ? 4 : r.done ? 3 : (r.ret || r.red) ? 0 : 1;
+    if (f.sort === "attn") R.sort((a, b) => rank(a) - rank(b) || (rank(a) < 3 ? b.s.age - a.s.age : seq(b.c) - seq(a.c)));
+    else if (f.sort === "name") R.sort((a, b) => (a.c.ref || a.c.title).localeCompare(b.c.ref || b.c.title, undefined, { numeric: true }));
+    else { const k = f.sort === "old" ? 1 : -1; R.sort((a, b) => k * (d(a.c).localeCompare(d(b.c)) || seq(a.c) - seq(b.c))); }
+    return R;
+  }
+  function filtersHTML(t, R) {
+    const f = flt(t.id), sel = (key, all, list) => `<select data-ff="${key}" aria-label="${all}">${all ? opt("", all, !f[key]) : ""}${list.map(([v, n]) => opt(v, n, f[key] === v)).join("")}</select>`;
+    const ds = [...new Set(discs().concat(R.map(r => r.c.disc).filter(Boolean)))]; if (R.some(r => !r.c.disc)) ds.push("—");
+    return `<div class="card"><input class="ffq" type="search" data-q placeholder="${u("search")}" value="${esc(f.q)}"><div class="ff">` +
+      sel("stage", u("fStage"), t.stages.map(s => [s.id, tr(s.name)])) + sel("who", u("fWho"), WHO.map(w => [w, u("withWho") + ": " + ownerName(w)])) +
+      sel("status", u("fStatus"), [["open", u("remain")], ["ok", u("approvedN")], ["done", u("doneN")], ["ret", u("returned")], ["red", u("overdue")]].concat(t.canRemove ? [["closed", u("stRemoved")]] : [])) +
+      (t.disciplineField ? sel("disc", u("allDisc"), ds.map(d => [d, d === "—" ? u("noDisc") : d])) : "") +
+      (t.smaj ? sel("kind", u("fKind"), [["temp", u("kTemp")], ["final", u("kFinal")]]) : "") +
+      (t.workQC ? sel("qc", u("fQc"), [["ok", "QC: " + u("wqcOk")], ["none", "QC: " + u("wqcNone")], ["no", "QC: " + u("wqcNo")]]) : "") +
+      sel("sort", "", [["attn", u("sAttn")], ["new", u("sNew")], ["old", u("sOld")], ["name", u("sName")]]) + `</div></div>`;
+  }
+  function listHTML(t) {
+    const f = flt(t.id), R = filtered(t.id), all = cardsOf(t.id).length, kids = {}, used = new Set();
+    if (t.smaj) cardsOf("smaj").forEach(c => { if (c.parent) kids[c.parent] = (kids[c.parent] || 0) + 1; });
+    if (t.id === "wo") db.cards.forEach(c => { if (c.wo) used.add(c.wo); });
+    let h = `<div class="row" style="margin:0 2px 8px"><b class="sp">${u("shown", R.length, all)}</b>${fOn(f) ? `<button class="btn small sec" data-clr>${u("clear")}</button><button class="btn small sec" data-xlf="${t.id}">${u("xl")} (${R.length})</button>` : ""}</div>`;
+    if (!R.length) return h + `<div class="empty">${u("noMatch")}</div>`;
+    const flag = (r, c) => { const w = []; if (c.returned && r.open) w.push(u("returned")); if (t.workQC && !r.closed) { if (r.qc === "no") w.push("QC ✗"); else if (r.qc === "none" && wqcDue(c)) w.push("QC ?"); }
+      if (t.smaj && c.kind !== "final" && !c.parent && !r.closed && stageIdx(c) > 1) w.push(u("tempNoFinal")); if (t.id === "wo" && !r.closed && !used.has(c.id)) w.push(u("tempNoRep")); return w.length ? ` · <span style="color:var(--r)">${w.join(" · ")}</span>` : ""; };
+    h += `<div class="card" style="padding-top:4px;padding-bottom:4px">` + R.slice(0, f.n).map(r => { const c = r.c, s = r.s;
+      const mid = [c.ref && !c.title.includes(c.ref) ? esc(c.ref) : "", c.disc ? esc(c.disc) : "", r.open ? `${u("withWho")} <b>${esc(ownerName(r.who))}</b>` : "", r.open ? u("dayN", Math.max(0, s.age)) : "", t.smaj && c.kind === "final" ? u("tempsIn", kids[c.id] || 0) : "", r.amt ? money(r.amt) : ""].filter(Boolean).join(" · ");
+      return `<div class="li" data-open="${c.id}"><span class="dot ${r.closed ? "x" : r.ret || r.red ? "r" : r.done ? "" : "a"}"></span><div class="sp"><div class="t">${esc(c.title)}</div><div class="muted">${mid}${flag(r, c)}</div></div><span class="badge ${r.closed ? "grey" : r.ret || r.red ? "red" : r.done ? "" : "warn"}">${esc(s.label)}</span></div>`; }).join("") + `</div>`;
+    return h + (R.length > f.n ? `<div style="text-align:center"><button class="btn sec" data-mor>${u("showMore", Math.min(PAGE, R.length - f.n))}</button></div>` : "");
+  }
   function trackHTML(t) {
-    let cs = db.cards.filter(c => c.track === t.id);
-    const summary = t.disciplineField ? summaryHTML(t) : "";
-    const filt = t.disciplineField && cs.length ? `<select data-dfilter style="margin:0 0 10px"><option value="">${u("allDisc")}</option>${discs().map(d => `<option ${discFilter === d ? "selected" : ""}>${esc(d)}</option>`).join("")}</select>` : "";
-    if (t.disciplineField && discFilter) cs = cs.filter(c => c.disc === discFilter);
-    let h = `<div class="card"><h3>${t.icon} ${esc(tr(t.name))}</h3><div class="muted">${esc(tr(t.hint))}</div>
-      <div class="muted" style="margin-top:6px">${u("stages")}: ${t.stages.map(s => esc(tr(s.name))).join(" → ")}</div></div>${summary}${filt}`;
-    if (!cs.length) return h + `<div class="empty">${u("noItems")}</div>`;
-    return h + cs.map(c => {
-      const s = cardState(c), pct = Math.round(100 * s.i / (t.stages.length - 1));
-      return `<div class="card" data-open="${c.id}"><div class="row"><b class="sp">${esc(c.title)}</b>
-        <span class="badge ${c.closed ? "grey" : c.returned ? "red" : s.last ? "" : s.stale ? "red" : s.missing ? "warn" : ""}">${esc(s.label)}</span></div>
-        ${(c.disc || c.resp || s.owner) ? `<div class="muted">${c.disc ? esc(c.disc) : ""}${c.resp ? " · 👤 " + esc(c.resp) : ""}${s.owner && !s.last ? ` · ${u("ball")}: <b>${esc(ownerName(s.owner))}</b>` : ""}</div>` : ""}
-        <div class="prog"><div style="width:${pct}%"></div></div>
-        <div class="muted">${s.last ? u("completed") : `→ ${esc(s.nextTxt)}`}${s.missing && !s.last ? u("docsMissing", s.missing) : ""}${s.stale ? u("daysWaiting", s.age) : ""}</div>
-        ${c.linkedFrom ? `<div class="muted">${u("fromReport", esc((db.cards.find(x => x.id === c.linkedFrom) || {}).title || ""))}</div>` : ""}
-        ${c.closed && c.closed.to ? `<div class="muted">${u("mergedInto", esc((byId(c.closed.to) || {}).title || ""))}</div>` : ""}
-        ${t.smaj && c.kind !== "final" && !c.closed ? `<div class="muted">${c.parent ? "🔗 " + u("inFinal") + ": " + esc((byId(c.parent) || {}).title || "") : `<span style="color:var(--r)">${u("noFinal")}</span>`}</div>` : ""}
-        ${t.smaj && c.kind === "final" ? `<div class="muted">${u("tempsIn", cardsOf("smaj").filter(x => x.parent === c.id).length)}${c.qty ? " · " + u("amount") + ": " + money(smajAmt(c)) : ""}</div>` : ""}
-        ${t.workQC && !c.closed ? wqcLine(c) : ""}
-        ${t.id === "wo" && !c.closed ? `<div class="muted">${woLinked(c).length ? u("linkedItems") + ": " + woLinked(c).length : `<span style="color:var(--r)">${u("notIncluded")}</span>`}</div>` : ""}
-        ${t.estimate ? `<div class="muted">${u("estTotal", money(estTotal(c)))}</div>` : ""}</div>`;
-    }).join("");
+    const R = rowsOf(t.id);
+    if (!R.length) return `<div class="card"><h3>${t.icon} ${esc(tr(t.name))}</h3><div class="muted">${esc(tr(t.hint))}</div><div class="muted" style="margin-top:6px">${u("stages")}: ${t.stages.map(s => esc(tr(s.name))).join(" → ")}</div></div><div class="empty">${u("noItems")}</div>`;
+    return mgmtHTML(t, R) + filtersHTML(t, R) + `<div id="list">${listHTML(t)}</div>`;
+  }
+  // refresh the list and the highlighted buttons, keep the search box (and the keyboard) as it is
+  function listOnly() {
+    const t = track(view), l = $("#list"); if (!t || !l) return; const f = flt(view);
+    l.innerHTML = listHTML(t);
+    document.querySelectorAll("[data-set]").forEach(b => b.classList.toggle("on", f[b.dataset.set] === b.dataset.to && (b.dataset.to !== "" || !fOn(f))));
+    document.querySelectorAll("[data-ff]").forEach(x => { x.value = f[x.dataset.ff]; });
+  }
+  function trackClick(e) {
+    const g = a => e.target.closest(`[${a}]`); let b;
+    if ((b = g("data-jf"))) { const [tid, key, val] = b.dataset.jf.split("|"); delete F[tid]; if (key) flt(tid)[key] = val; view = tid; render(); window.scrollTo(0, 0); return true; }
+    if ((b = g("data-xl"))) { makeExcel(b.dataset.xl, false); return true; }
+    if ((b = g("data-xlf"))) { makeExcel(b.dataset.xlf, true); return true; }
+    if (!track(view)) return false;
+    const f = flt(view);
+    if ((b = g("data-set"))) { const k = b.dataset.set, v = b.dataset.to; f[k] = f[k] === v ? "" : v; f.n = PAGE; listOnly(); return true; }
+    if (g("data-tog")) { f.more = !f.more; render(); return true; }
+    if (g("data-clr")) { F[view] = Object.assign({}, { more: f.more, sort: f.sort }, { q: "", stage: "", who: "", disc: "", kind: "", qc: "", status: "", n: PAGE }); const q = $("[data-q]"); if (q) q.value = ""; listOnly(); return true; }
+    if (g("data-mor")) { f.n += PAGE; listOnly(); return true; }
+    return false;
+  }
+  function overallHTML() {
+    const D = C.tracks.map(t => { const R = rowsOf(t.id); return { t, R, m: sums(R) }; }), all = sums(D.flatMap(d => d.R)), W = WHO.map((w, i) => i).filter(i => all.who[i]);
+    const td = (t, key, val, n, r) => `<td ${t && n ? `data-jf="${t.id}|${key}|${val}"` : ""} class="${r && n ? "r" : ""}">${n || (key === "" ? 0 : "")}</td>`;
+    const line = (t, m) => td(t, "", "", m.total) + td(t, "status", "open", m.open) + W.map(i => td(t, "who", WHO[i], m.who[i])).join("") + td(t, "status", "ok", m.ok) + td(t, "status", "done", m.done) + td(t, "status", "ret", m.ret, 1) + td(t, "status", "red", m.red, 1);
+    return `<div class="card"><div class="row"><h3 class="sp">${u("mgmtAll")}</h3><button class="btn small" data-xl="all">${u("xlAll")}</button></div><div style="overflow-x:auto"><table class="sum mg"><tr><th></th><th>${u("total")}</th><th>${u("remain")}</th>${W.map(i => `<th>${u("withWho")}: ${esc(ownerName(WHO[i]))}</th>`).join("")}<th>${u("approvedN")}</th><th>${u("doneN")}</th><th>${u("returned")}</th><th>${u("overdue")}</th></tr>` +
+      D.map(d => `<tr><td data-jf="${d.t.id}||">${d.t.icon} ${esc(tr(d.t.name))}</td>${line(d.t, d.m)}</tr>`).join("") + `<tr class="tt"><td>${u("total")}</td>${line(null, all)}</tr></table></div></div>`;
+  }
+
+  // ---------- Excel ----------
+  const serial = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return m ? Math.round(Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5) + 25569 : ""; };
+  const fq = s => `"${String(s).replace(/"/g, '""')}"`;
+  // columns of a detail sheet: [key, header, width, style, value(r), formula(row, letter)]
+  function detCols(t) {
+    const Y = u("yes"), nm = s => tr(t.stages.find(x => x.id === s).name), last = tr(t.stages[t.stages.length - 1].name), k = t.stages.findIndex(s => s.id === t.okFrom), ok = t.stages.slice(k).map(s => tr(s.name));
+    const ti = id => id ? ((byId(id) || {}).title || "") : "", w = (c, ...a) => c ? [a] : [], n = f => r => { const v = f(r.c); return v === undefined || v === "" || v === null ? "" : num(v); };
+    return [["ref", u("ref"), 13, "", r => r.c.ref], ["title", u("title"), 42, "", r => r.c.title],
+      ...w(t.disciplineField, "disc", u("discipline"), 15, "", r => r.c.disc), ...w(t.smaj, "kind", u("kind"), 11, "mid", r => u(r.c.kind === "final" ? "kFinal" : "kTemp")),
+      ["stage", u("stageC"), 24, "", r => nm(t.stages[r.s.i].id)], ["who", u("withNow"), 16, "mid", r => r.who ? ownerName(r.who) : ""],
+      ["status", u("status"), 15, "mid", r => u(r.closed ? "stRemoved" : r.done ? "doneN" : "stOpen"), (i, L, r) => r.closed ? "" : `IF(${L("stage")}${i}=${fq(last)},${fq(u("doneN"))},${fq(u("stOpen"))})`],
+      ["since", u("inStage"), 12, "date", r => serial(r.c.stageDate)], ["days", u("daysC"), 9, "int", r => r.open ? Math.max(0, r.s.age) : ""],
+      ["red", u("overdue"), 10, "bad", r => r.red ? Y : ""], ["ret", u("returned"), 10, "bad", r => r.ret ? Y : ""], ["rev", u("rev"), 9, "int", r => r.c.rev || ""],
+      ["ok", u("approvedN"), 10, "mid", r => r.ok ? Y : "", (i, L, r) => r.closed ? "" : `IF(OR(${ok.map(x => `${L("stage")}${i}=${fq(x)}`).join(",")}${t.ipc ? `,N(${L("client")}${i})>0` : ""}),${fq(Y)},"")`],
+      ["docs", u("docsC"), 11, "int", r => r.open && r.s.missing ? r.s.missing : ""],
+      ...w(t.workQC, "qc", u("wqc"), 20, "mid", r => u(r.qc === "ok" ? "wqcOk" : r.qc === "no" ? "wqcNo" : "wqcNone")), ...w(t.workQC, "qcref", u("wqcRef"), 13, "", r => r.c.wqcRef || (byId(r.c.linkedFrom) || {}).wqcRef),
+      ...w(t.smaj || t.matQty, "qty", u("qty"), 11, "money", n(c => c.qty)), ...w(t.smaj, "rate", u("rate"), 12, "money", n(c => c.rate)), ...w(t.smaj, "fk", u("floorK"), 10, "money", n(c => c.floorK)),
+      ...w(t.smaj, "amt", u("amount"), 15, "money", r => smajAmt(r.c), (i, L) => `N(${L("qty")}${i})*N(${L("rate")}${i})*IF(${L("fk")}${i}="",1,${L("fk")}${i})`),
+      ...w(t.estimate, "amt", u("amount"), 15, "money", r => estTotal(r.c)),
+      ...w(t.ipc || t.amounts, "claimed", u("rClaim"), 15, "money", n(c => c.claimed)), ...w(t.amounts, "approved", u("approvedAmt"), 15, "money", n(c => c.approved)),
+      ...w(t.ipc, "consultant", u("consultant"), 15, "money", n(c => c.consultant)), ...w(t.ipc, "pm", u("pm"), 15, "money", n(c => c.pm)), ...w(t.ipc, "client", u("client"), 15, "money", n(c => c.client)),
+      ...w(t.ipc, "cert", u("rCert"), 15, "money", r => certOf(r.c), (i, L) => `IF(N(${L("client")}${i})>0,${L("client")}${i},IF(N(${L("pm")}${i})>0,${L("pm")}${i},N(${L("consultant")}${i})))`), ...w(t.ipc, "paid", u("paid"), 15, "money", n(c => c.paid)),
+      ["date", u("date"), 12, "date", r => serial(r.c.date)], ["loc", u("loc"), 18, "", r => r.c.loc], ...w(t.disciplineField, "resp", u("preparedBy"), 15, "", r => r.c.resp),
+      ...w(t.woLink, "wo", u("wo"), 26, "", r => ti(r.c.wo)), ...w(t.smaj || t.id === "var", "from", u("fromRep"), 26, "", r => ti(r.c.linkedFrom)), ...w(t.smaj, "parent", u("inFinal"), 26, "", r => ti(r.c.parent)),
+      ...w(t.smaj || t.matQty, "mat", u("material"), 18, "", r => (db.mat.find(m => m.id === r.c.mat) || {}).name), ...w(t.canRemove, "why", u("reason"), 26, "", r => r.c.closed ? [r.c.closed.reason, ti(r.c.closed.to)].filter(Boolean).join(" → ") : ""),
+      ["desc", u("desc"), 40, "", r => r.c.desc], ["notes", u("notes"), 30, "", r => r.c.notes], ["files", u("files2"), 30, "", r => (r.c.files || []).map(f => f.name).join(", ")]];
+  }
+  const shName = (s, used) => { let b = s.replace(/[\[\]:*?\/\\']/g, "-").replace(/\s+/g, " ").trim().slice(0, 31), n = b, i = 2; while (used.has(n.toLowerCase())) n = b.slice(0, 28) + " " + i++; used.add(n.toLowerCase()); return n; };
+  // the numbers of one section as formulas over its detail sheet
+  function sec(t, R, name, top) {
+    const X = window.CC_XLSX, cols = detCols(t), at = k => X.col(cols.findIndex(c => c[0] === k)), r0 = top + 2, r1 = Math.max(r0, top + 1 + R.length);
+    const rg = k => `${X.q(name)}!$${at(k)}$${r0}:$${at(k)}$${r1}`, m = sums(R), Y = fq(u("yes")), op = `${rg("status")},${fq(u("stOpen"))}`, live = `${rg("status")},${fq("<>" + u("stRemoved"))}`;
+    const has = R.length > 0, cf = (...a) => has ? `COUNTIFS(${a.join(",")})` : "", qcN = { ok: u("wqcOk"), none: u("wqcNone"), no: u("wqcNo") }, L = R.filter(r => !r.closed);
+    return { t, R, name, cols, at, r0, r1, m,
+      total: { v: m.total, f: has ? `COUNTA(${rg("title")})` : "" }, open: { v: m.open, f: cf(op) }, who: WHO.map((w, i) => ({ v: m.who[i], f: cf(op, rg("who"), fq(ownerName(w))) })), ok: { v: m.ok, f: cf(rg("ok"), Y) },
+      done: { v: m.done, f: cf(rg("status"), fq(u("doneN"))) }, ret: { v: m.ret, f: cf(op, rg("ret"), Y) }, red: { v: m.red, f: cf(op, rg("red"), Y) }, closed: { v: m.closed, f: cf(rg("status"), fq(u("stRemoved"))) },
+      stages: t.stages.map(s => ({ n: tr(s.name), v: L.filter(r => r.c.stage === s.id).length, f: cf(live, rg("stage"), fq(tr(s.name))) })),
+      qc: t.workQC ? ["ok", "none", "no"].map(k => ({ n: qcN[k], v: m.qc[k], f: cf(live, rg("qc"), fq(qcN[k])) })) : null,
+      amts: amtsOf(t, R).map(([n, v], i) => { const k = t.ipc ? ["claimed", "cert", "paid"][i] : t.amounts ? ["claimed", "approved"][i] : "amt"; return { n, v, f: !has ? "" : `SUMIFS(${rg(k)},${live}${t.smaj ? `,${rg("kind")},${fq(u("kFinal"))}` : ""})` }; }) };
+  }
+  const st = (o, s) => ({ v: o.v, f: o.f, s });
+  const KPI = d => [[u("total"), d.total, "kpi"], [u("remain"), d.open, "kpi"], ...WHO.map((w, i) => [`${u("withWho")}: ${ownerName(w)}`, d.who[i], "int"]), [u("approvedN"), d.ok, "kpi"], [u("doneN"), d.done, "kpi"], [u("returned"), d.ret, d.m.ret ? "red" : "int"], [u("overdue"), d.red, d.m.red ? "red" : "int"], [u("stRemoved"), d.closed, "int"]];
+  function detSheet(d, top) {
+    const X = window.CC_XLSX, n = d.cols.length, L = d.at, rows = [];
+    if (top) { // short management summary, always visible above the filterable table
+      rows.push([{ v: tr(d.t.name), s: "h2" }]);
+      const kp = KPI(d), put = (list, s) => { const a = [], b = []; list.slice(0, Math.max(n, 1)).forEach(([h, o, x], i) => { a[i] = { v: h, s: "lab2" }; b[i] = st(o, x || s); }); a.ht = 30; rows.push(a, b); };
+      put(kp); put(d.stages.map(s => [s.n, s, "int"]).concat((d.qc || []).map(q => ["QC: " + q.n, q, "int"])).concat(d.amts.map(a => [a.n, a, "moneyT"]))); rows.push([]);
+    }
+    const h = d.cols.map(c => ({ v: c[1], s: "head" })); h.ht = 32; rows.push(h);
+    d.R.forEach((r, i) => { const no = d.r0 + i; rows.push(d.cols.map(([, , , s, get, fm]) => { const v = get(r), f = fm && fm(no, L, r); return { v: v ?? "", f: f || undefined, s: s === "bad" && !v ? "mid" : s }; })); });
+    return { name: d.name, rtl: L_fa(), cols: d.cols.map(c => c[2]), rows, freeze: { r: top + 1, c: 2 }, filter: `A${top + 1}:${X.col(n - 1)}${Math.max(top + 2, d.r1)}`, titles: [top + 1, top + 1] };
+  }
+  const L_fa = () => L === "fa";
+  const waitRows = (R, withSec) => oldest(R).slice(0, 10).map(r => [...(withSec ? [{ v: tr(r.s.t.name) }] : []), { v: r.c.ref || "" }, { v: r.c.title }, { v: r.s.label }, { v: ownerName(r.who), s: "mid" }, { v: Math.max(0, r.s.age), s: r.red ? "red" : "int" }]);
+  function headRows(title, sel) {
+    return [[{ v: title, s: "title" }], [{ v: `${db.project.name ? u("xlProj", db.project.name) + "   ·   " : ""}${u("xlDate", today())}   ·   ${u("xlFilter", sel)}`, s: "sub" }], [{ v: u("xlNote"), s: "sub" }], [{ v: u("xlSnap", C.staleDays), s: "sub" }], []];
+  }
+  function secReport(d, name, sel) { // management report of one section
+    const rows = headRows(`${u("mgmt")} – ${tr(d.t.name)}`, sel), two = (h, list) => { rows.push([{ v: h, s: "h2" }]); list.forEach(([n, o, s]) => rows.push([{ v: n, s: "label" }, st(o, s)])); rows.push([]); };
+    two(u("status"), KPI(d)); two(u("byStage"), d.stages.map(s => [s.n, s, "int"]));
+    if (d.qc) two(u("wqc"), d.qc.map((q, i) => [q.n, q, i === 2 && q.v ? "red" : "int"])); if (d.amts.length) two(u("amounts"), d.amts.map(a => [a.n, a, "money"]));
+    const w = waitRows(d.R); if (w.length) { rows.push([{ v: u("waitTop"), s: "h2" }]); rows.push([u("ref"), u("title"), u("stageC"), u("withNow"), u("daysC")].map(v => ({ v, s: "head" }))); w.forEach(x => rows.push(x)); }
+    return { name, rtl: L_fa(), cols: [30, 40, 30, 20, 14], rows, one: true };
+  }
+  function allReport(D, name) { // management report of the whole project
+    const X = window.CC_XLSX, R = D.flatMap(d => d.R), rows = headRows(u("mgmtAll"), u("xlEvery")), all = sums(R), names = KPI(D[0]).map(k => k[0]), h = [u("section"), ...names].map(v => ({ v, s: "head" })); h.ht = 32;
+    rows.push(h); const a = rows.length + 1; D.forEach(d => rows.push([{ v: tr(d.t.name), s: "label" }, ...KPI(d).map(([, o, s]) => st(o, s))])); const b = rows.length;
+    const tv = [all.total, all.open, ...all.who, all.ok, all.done, all.ret, all.red, all.closed];
+    rows.push([{ v: u("total"), s: "label" }, ...tv.map((v, i) => ({ v, f: `SUM(${X.col(i + 1)}${a}:${X.col(i + 1)}${b})`, s: "tot" }))], []);
+    rows.push([{ v: u("byStage"), s: "h2" }]); D.forEach(d => { const l = [{ v: tr(d.t.name), s: "label" }, ...d.stages.map(s => ({ v: s.n, s: "lab2" }))]; l.ht = 40; rows.push(l, [null, ...d.stages.map(s => st(s, "int"))]); }); rows.push([]);
+    const Q = D.filter(d => d.qc); if (Q.length) { rows.push([{ v: u("wqc"), s: "h2" }]); rows.push([{ v: u("section"), s: "head" }, ...Q[0].qc.map(q => ({ v: q.n, s: "head" }))]); rows[rows.length - 1].ht = 32; Q.forEach(d => rows.push([{ v: tr(d.t.name), s: "label" }, ...d.qc.map((q, i) => st(q, i === 2 && q.v ? "red" : "int"))])); rows.push([]); }
+    const A = D.filter(d => d.amts.some(x => x.v)); const merges = [];
+    if (A.length) { rows.push([{ v: u("amounts"), s: "h2" }]); A.forEach(d => d.amts.forEach(x => { rows.push([{ v: `${tr(d.t.name)}`, s: "label" }, { v: x.n, s: "label" }, { v: "", s: "label" }, st(x, "money"), { v: "", s: "money" }]); const k = rows.length; merges.push(`B${k}:C${k}`, `D${k}:E${k}`); })); rows.push([]); }
+    const w = waitRows(R, true); if (w.length) { rows.push([{ v: u("waitTop"), s: "h2" }]); const span = x => { const [s, ref, ti, stg, who, dd] = x, k = rows.length + 1; rows.push([s, ref, ti, { ...ti, v: "" }, { ...ti, v: "" }, { ...ti, v: "" }, stg, { ...stg, v: "" }, who, dd]); merges.push(`C${k}:F${k}`, `G${k}:H${k}`); };
+      span([u("section"), u("ref"), u("title"), u("stageC"), u("withNow"), u("daysC")].map(v => ({ v, s: "head" }))); w.forEach(span); }
+    return { name, rtl: L_fa(), cols: [32, ...names.map(() => 14)], rows, merges, one: true };
+  }
+  function selText(tid) {
+    const f = flt(tid), t = track(tid), p = []; if (f.q.trim()) p.push(`“${f.q.trim()}”`); if (f.stage) p.push(tr(t.stages.find(s => s.id === f.stage).name)); if (f.who) p.push(u("withWho") + ": " + ownerName(f.who)); if (f.disc) p.push(f.disc);
+    if (f.kind) p.push(u(f.kind === "final" ? "kFinal" : "kTemp")); if (f.qc) p.push("QC: " + u(f.qc === "ok" ? "wqcOk" : f.qc === "no" ? "wqcNo" : "wqcNone")); if (f.status) p.push(u({ open: "remain", ok: "approvedN", done: "doneN", ret: "returned", red: "overdue", closed: "stRemoved" }[f.status])); return p.join(" + ");
+  }
+  function excelSheets(tid, onlyFiltered) {
+    const used = new Set(), TOP = 6;
+    if (tid === "all") { const m = shName(u("mgmt"), used), D = C.tracks.map(t => sec(t, rowsOf(t.id), shName(tr(t.name), used), TOP)); return [allReport(D, m), ...D.filter(d => d.R.length).map(d => detSheet(d, TOP))]; }
+    const t = track(tid), R = onlyFiltered ? filtered(tid) : rowsOf(tid), m = shName(u("mgmt"), used), d = sec(t, R, shName(tr(t.name), used), 0);
+    return [secReport(d, m, onlyFiltered ? selText(tid) : u("xlEvery")), detSheet(d, 0)];
+  }
+  async function makeExcel(tid, onlyFiltered) {
+    try {
+      const blob = await window.CC_XLSX.build(excelSheets(tid, onlyFiltered)), t = track(tid);
+      const nm = ["Contract-Compass", (db.project.name || "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40), t ? t.name.en.replace(/[^A-Za-z]+/g, "-") : "All", onlyFiltered ? "filtered" : "", today()].filter(Boolean).join("_") + ".xlsx";
+      const file = new File([blob], nm, { type: blob.type });
+      if (window.matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nm; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast(u("xlMade"));
+    } catch (e) { toast(u("xlFail")); }
   }
 
   // ---------- card sheet ----------
@@ -364,7 +562,7 @@
       ${c.desc ? `<div style="margin-top:6px">${esc(c.desc)}</div>` : ""}
       ${(c.date || c.loc) ? `<div class="muted">${c.date ? "📅 " + esc(c.date) : ""}${c.loc ? "  📍 " + esc(c.loc) : ""}</div>` : ""}
       <div class="steps">${steps}</div><div><b>${u("stage", s.i + 1, t.stages.length)}: ${esc(tr(s.st.name))}</b></div>
-      ${s.owner && !s.last ? `<div class="muted">${u("ballCourt")}: <b>${esc(ownerName(s.owner))}</b></div>` : ""}
+      ${!s.last ? `<div class="row"><label for="cw">${u("withNow")}</label><select id="cw" data-with style="width:auto;margin:0">${opt("", u("byStageDef", ownerName(c.returned ? "us" : s.st.owner || "us")), !c.with)}${WHO.map(k => opt(k, ownerName(k), c.with === k)).join("")}</select></div>` : ""}
       ${c.returned ? `<div class="next" style="background:var(--rl);color:var(--r)">${u("retBox", c.rev || 1)}
         <div class="row" style="margin-top:8px">${s.st.returnPrompt ? `<button class="btn small sec" data-aiR>${u("aiReply")}</button>` : ""}<span class="sp"></span><button class="btn small" data-resub>${u("resubmitted")}</button></div></div>`
         : `<div class="next">→ ${esc(tr(s.st.next))}</div>${s.st.canReturn ? `<button class="btn small danger" data-ret style="margin-bottom:8px">↩ ${u("retLabel")}</button>` : ""}`}`;
@@ -396,6 +594,7 @@
       <div style="margin-top:14px" class="row">${t.canRemove ? `<button class="btn small sec" data-rm>${c.closed ? u("rmUndo") : u("rmBtn")}</button>` : ""}<span class="sp"></span><button class="btn small danger" data-del>${u("del")}</button></div>`;
     sheet(h, root => {
       bindExtra(root, c, s, id);
+      const wh = root.querySelector("[data-with]"); if (wh) wh.onchange = () => { if (wh.value) c.with = wh.value; else delete c.with; log(c, u("withNow") + " " + ownerName(wh.value || s.st.owner)); save(); render(); openCard(id); };
       root.querySelectorAll("[data-chk]").forEach(b => b.onchange = () => { (c.checks[s.st.id] = c.checks[s.st.id] || [])[b.dataset.chk] = b.checked; save(); render(); });
       root.querySelectorAll("[data-amt]").forEach(b => b.onchange = () => { c[b.dataset.amt] = b.value.replace(/[^\d.]/g, ""); log(c, b.previousElementSibling.textContent + ": " + money(c[b.dataset.amt])); save(); render(); openCard(id); });
       const n = root.querySelector("[data-notes]"); n.onchange = () => { c.notes = n.value; save(); };
@@ -403,10 +602,10 @@
       root.querySelector("[data-share]").onclick = () => shareAI(c, s);
       const asb = root.querySelector("[data-asb]"); if (asb) asb.onchange = () => { c.asbuiltPending = !asb.checked; log(c, "Added to as-built"); save(); render(); openCard(id); };
       const rt = root.querySelector("[data-ret]"); if (rt) rt.onclick = () => { const q = window.prompt(u("reqQ"), "");
-        if (q === null) return; c.returned = true; c.rev = (c.rev || 0) + 1; c.stageDate = today();
+        if (q === null) return; c.returned = true; c.rev = (c.rev || 0) + 1; c.stageDate = today(); delete c.with;
         q.split("\n").map(x => x.trim()).filter(Boolean).forEach(x => (c.reqDocs = c.reqDocs || []).push({ t: x, ok: false, rev: c.rev }));
         log(c, "↩ Returned with comments (rev " + c.rev + ")"); save(); render(); openCard(id); };
-      const rs = root.querySelector("[data-resub]"); if (rs) rs.onclick = () => { c.returned = false; c.stageDate = today(); log(c, "Resubmitted (rev " + c.rev + ")"); save(); render(); openCard(id); };
+      const rs = root.querySelector("[data-resub]"); if (rs) rs.onclick = () => { c.returned = false; c.stageDate = today(); delete c.with; log(c, "Resubmitted (rev " + c.rev + ")"); save(); render(); openCard(id); };
       const aiR = root.querySelector("[data-aiR]"); if (aiR) aiR.onclick = () => copy(tr(s.st.returnPrompt).replace(/\{title\}/g, c.title));
       const adv = root.querySelector("[data-adv]"); if (adv) adv.onclick = () => move(c, 1);
       const bk = root.querySelector("[data-back]"); if (bk) bk.onclick = () => move(c, -1);
@@ -460,7 +659,7 @@
     const re = () => { save(); render(); openCard(id); };
     root.querySelectorAll("[data-req]").forEach(b => b.onchange = () => { c.reqDocs[b.dataset.req].ok = b.checked; save(); });
     root.querySelectorAll("[data-x]").forEach(b => b.onchange = () => { const k = b.dataset.x; c[k] = b.value; if (k === "kind" && b.value === "final") c.parent = "";
-      log(c, k + ": " + (b.options[b.selectedIndex] || {}).text); if (k === "parent" && b.value && c.stage === "signed") { c.stage = "inipc"; c.stageDate = today(); } re(); });
+      log(c, k + ": " + (b.options[b.selectedIndex] || {}).text); if (k === "parent" && b.value && c.stage === "signed") { c.stage = "inipc"; c.stageDate = today(); delete c.with; } re(); });
     root.querySelectorAll("[data-txt]").forEach(b => b.onchange = () => { c[b.dataset.txt] = b.value.trim(); re(); });
     root.querySelectorAll("[data-n]").forEach(b => b.onchange = () => { c[b.dataset.n] = b.value.replace(/[^\d.]/g, ""); re(); });
     root.querySelectorAll("[data-a]").forEach(b => b.onchange = () => { (c.adj = c.adj || {})[b.dataset.a] = b.dataset.a === "p" ? b.value : b.value.replace(/[^\d.]/g, ""); re(); });
@@ -536,7 +735,7 @@
   function log(c, t) { (c.hist = c.hist || []).push(today() + " · " + t); }
   function move(c, d) {
     const t = track(c.track), i = stageIdx(c) + d; if (i < 0 || i >= t.stages.length) return;
-    c.stage = t.stages[i].id; c.stageDate = today(); c.returned = false; log(c, "→ " + tr(t.stages[i].name)); save(); render(); openCard(c.id);
+    c.stage = t.stages[i].id; c.stageDate = today(); c.returned = false; delete c.with; log(c, "→ " + tr(t.stages[i].name)); save(); render(); openCard(c.id);
   }
   function copy(txt) {
     const done = () => toast(u("tCopied"));
@@ -590,7 +789,7 @@
       <label style="display:block;margin-top:14px">${u("discLines")}</label><textarea rows="5" data-discs>${esc(discs().join("\n"))}</textarea>
       <button class="btn small" data-savediscs>${u("saveDisc")}</button>
       <p class="muted" style="margin-top:14px">${u("cfgNote")}</p>
-      <p class="muted">Contract Compass v2.1 · by Omid Eghbali</p>`;
+      <p class="muted">Contract Compass v2.3 · by Omid Eghbali</p>`;
     sheet(h, root => {
       root.querySelector("[data-lang]").onchange = e => { setLang(e.target.value); settings(); };
       root.querySelector("[data-savediscs]").onclick = () => { db.disciplines = root.querySelector("[data-discs]").value.split("\n").map(x => x.trim()).filter(Boolean); save(); toast(u("tDiscSaved")); render(); };
@@ -621,11 +820,13 @@
   // ---------- events ----------
   document.addEventListener("click", e => {
     if (e.target.closest(".modal")) return;
+    if (trackClick(e)) return;
     const v = e.target.closest("[data-v]"); const o = e.target.closest("[data-open]");
     if (o) { openCard(o.dataset.open); return; }
     if (v) { view = v.dataset.v; render(); window.scrollTo(0, 0); }
   });
-  document.addEventListener("change", e => { if (e.target.matches("[data-dfilter]")) { discFilter = e.target.value; render(); } });
+  document.addEventListener("change", e => { if (e.target.matches("[data-ff]")) { const f = flt(view); f[e.target.dataset.ff] = e.target.value; f.n = PAGE; listOnly(); } });
+  document.addEventListener("input", e => { if (e.target.matches("[data-q]")) { const f = flt(view); f.q = e.target.value; f.n = PAGE; clearTimeout(qT); qT = setTimeout(listOnly, 150); } });
   $("#fab").onclick = () => view === "mat" ? newMat() : newCard(view);
   $("#setBtn").onclick = settings;
   function setLang(l) { L = l; db.lang = l; save(); applyLang(); render(); }

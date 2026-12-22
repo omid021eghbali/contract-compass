@@ -9,12 +9,13 @@ window.CC_CONFIG = {
   // Default disciplines (can be changed in Settings inside the app)
   disciplines: ["Electrical", "Mechanical", "Civil / building", "Water pipelines", "Roads", "Water distribution"],
   disciplinesFa: ["برق", "مکانیک", "ابنیه", "خطوط انتقال آب", "راه و باند", "توزیع آب"],
-  owners: { us: "Us", site: "Site engineer", consultant: "Consultant", pm: "Project manager", client: "Client", done: "Done" },
+  owners: { us: "Us", site: "Site engineer", sub: "Subcontractor", consultant: "Consultant", pm: "Project manager", client: "Client", done: "Done" },
 
   tracks: [
     // ------------------------------------------------------------------
     {
       id: "wo",
+      okFrom: "measured", // from this stage on, an item counts as "approved" in the management report
       icon: "📋",
       name: { fa: "دستور کار", en: "Work orders" },
       hint: { fa: "دستور کار ← صورت‌جلسه اجرایی ← صورت‌مجلس", en: "Work order → site work report → measurement record" },
@@ -37,6 +38,7 @@ window.CC_CONFIG = {
     // ------------------------------------------------------------------
     {
       id: "exec",
+      okFrom: "signed", // from this stage on, an item counts as "approved" in the management report
       icon: "📝",
       name: { fa: "صورت‌جلسه اجرایی", en: "Site work reports" },
       hint: { fa: "صورت‌جلسه‌ای که مهندس اجرا می‌آورد ← صورت‌مجلس", en: "Report from the site engineer → measurement record" },
@@ -76,6 +78,7 @@ window.CC_CONFIG = {
     // ------------------------------------------------------------------
     {
       id: "smaj",
+      okFrom: "signed", // from this stage on, an item counts as "approved" in the management report
       icon: "📐",
       name: { fa: "صورت‌مجلس", en: "Measurement records" },
       hint: { fa: "موقت ← قطعی ← صورت‌وضعیت", en: "Temporary → final → payment application" },
@@ -103,6 +106,7 @@ window.CC_CONFIG = {
     // ------------------------------------------------------------------
     {
       id: "mos",
+      okFrom: "claimed", // from this stage on, an item counts as "approved" in the management report
       icon: "📦",
       name: { fa: "ورود کالا / مصالح پای کار", en: "Materials on site" },
       hint: { fa: "کالا رسید ← زود ادعایش کن", en: "Item delivered → claim it early" },
@@ -137,6 +141,7 @@ window.CC_CONFIG = {
     // ------------------------------------------------------------------
     {
       id: "var",
+      okFrom: "notified", // from this stage on, an item counts as "approved" in the management report
       icon: "💰",
       name: { fa: "قیمت جدید / کار اضافه", en: "New rates / variations" },
       hint: { fa: "از تهیه تا ابلاغ کارفرما", en: "From draft to client notification" },
@@ -183,6 +188,7 @@ window.CC_CONFIG = {
     // ------------------------------------------------------------------
     {
       id: "ipc",
+      okFrom: "paid", // from this stage on, an item counts as "approved" in the management report
       icon: "🧾",
       name: { fa: "صورت‌وضعیت و پرداخت", en: "Payment applications" },
       hint: { fa: "ادعا ← مشاور ← مدیر طرح ← کارفرما ← پرداخت", en: "Claimed → consultant → project manager → client → paid" },
@@ -219,6 +225,7 @@ window.CC_CONFIG = {
     // ------------------------------------------------------------------
     {
       id: "est",
+      okFrom: "agreed", // from this stage on, an item counts as "approved" in the management report
       icon: "🧮",
       name: { fa: "برآورد پیمانکار جزء", en: "Subcontract estimates" },
       hint: { fa: "حجم کار، آیتم‌ها و قیمت برای پیمانکار جزء", en: "Scope, items and price for a subcontract" },
