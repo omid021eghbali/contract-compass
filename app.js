@@ -63,6 +63,11 @@
     matName: ["Material name", "نام متریال"], received: ["Received", "دریافتی"], issued: ["Issued to subcontractor", "تحویل به پیمانکار جزء"], returnedQ: ["Returned", "برگشتی"], installed: ["Installed", "نصب‌شده"],
     allowW: ["Allowed wastage %", "درصد پرت مجاز"], stock: ["Our stock", "موجودی ما"], waste: ["Wastage", "پرت"], ok: ["✓ Acceptable", "✓ قابل قبول"], notOk: ["✗ Over the limit", "✗ بیش از حد مجاز"],
     matAdd: ["Add material", "افزودن متریال"], matRecord: ["📋 Copy balance record", "📋 کپی صورت‌مجلس بالانس"], matDel: ["Delete material", "حذف متریال"], noMat: ["No materials yet. Press + to add one (e.g. Cable 4×16 mm², m).", "هنوز متریالی نیست. + را بزن (مثلاً کابل ۴×۱۶، متر)."],
+    wqc: ["QC after execution", "QC بعد از اجرا"], wqcNone: ["Not inspected yet", "هنوز بازرسی نشده"], wqcOk: ["Approved", "تأیید شد"], wqcNo: ["Rejected – needs rework", "رد شد – نیاز به اصلاح"],
+    wqcRef: ["QC report no.", "شماره گزارش QC"], wqcMiss: ["⚠️ No QC after execution", "⚠️ QC بعد از اجرا ندارد"], wqcBad: ["✗ QC rejected – rework before claiming", "✗ QC رد شده – قبل از ادعا اصلاح شود"], wqcGood: ["✓ QC after execution approved", "✓ QC بعد از اجرا تأیید شد"],
+    wqcFrom: ["QC is taken from the linked site work report. Choose here only to change it.", "QC از صورت‌جلسه اجرایی مرتبط خوانده شده. فقط برای تغییر، اینجا انتخاب کن."], wqcHint: ["Attach the QC report with 📎 in the checklist.", "گزارش QC را با 📎 در چک‌لیست پیوست کن."],
+    rBoth: ["Tables + charts", "جدول + نمودار"], rTab: ["Tables", "جدول"], rCh: ["Charts", "نمودار"], rAll: ["All items", "همه‌ی کارت‌ها"], rWait: ["Open", "باز"],
+    rIpc: ["Payment applications: claimed / certified", "صورت‌وضعیت‌ها: ادعا / تأیید"], rClaim: ["Claimed", "ادعا"], rCert: ["Certified (latest)", "تأیید (آخرین)"], rDiff: ["Difference", "اختلاف"], rNoData: ["No items yet. Add items and the tables and charts fill in by themselves.", "هنوز کارتی نیست. کارت اضافه کن تا جدول‌ها و نمودارها خودکار پر شوند."],
     project: ["📁 Project", "📁 پروژه"], pTitle: ["Project & contract", "پروژه و قرارداد"], pName: ["Project name", "نام پروژه"],
     pTerms: ["Key contract terms", "شرایط کلیدی قرارداد"], timeBar: ["Notice time bar (days)", "مهلت اعلام (روز)"], retention: ["Retention %", "درصد حسن انجام کار"],
     mosPct: ["Materials on site %", "درصد مصالح پای کار"], ohp: ["Overheads & profit %", "بالاسری و سود %"], labour: ["Labour rate / man-hour", "نرخ نفر-ساعت"],
@@ -145,6 +150,7 @@
     $("#fab").style.display = (view === "home" || view === "rep" || view === "proj") ? "none" : "block";
     $("#main").innerHTML = view === "home" ? homeHTML() : view === "rep" ? reportsHTML() : view === "mat" ? matHTML() : view === "proj" ? projHTML() : trackHTML(track(view));
     if (view === "mat") bindMat(); if (view === "proj") bindProj();
+    if (view === "rep") document.querySelectorAll("[data-rep]").forEach(b => b.onclick = () => { repMode = b.dataset.rep; render(); });
   }
 
   // ---------- v2 helpers ----------
@@ -167,31 +173,61 @@
     const wp = inst ? 100 * waste / inst : 0, ok = wp <= num(m.allow);
     return { rec, inst, iss, ret, stock: rec - iss + ret, waste, wp, ok };
   }
+  // QC of the executed work: own value, otherwise the value of the linked site work report
+  const wqcOf = c => c.wqc || (c.linkedFrom && (byId(c.linkedFrom) || {}).wqc) || "";
+  const wqcDue = c => track(c.track).workQC && !c.closed && stageIdx(c) > 0;
+  const wqcLine = c => { const q = wqcOf(c); if (q === "ok") return `<div class="muted">${u("wqcGood")}</div>`; if (q === "no") return `<div class="muted" style="color:var(--r)">${u("wqcBad")}</div>`; return wqcDue(c) ? `<div class="muted" style="color:var(--r)">${u("wqcMiss")}</div>` : ""; };
   function redWhy(c) { const s = cardState(c), w = []; if (s.stale) w.push(u("whyStale", C.staleDays)); if (c.returned) w.push(u("whyRet")); return w; }
 
+  let repMode = "both";
+  const barRow = (label, n, mx, txt, col) => `<div class="bar"><span class="bl">${label}</span><span class="bt"><span style="width:${mx ? 100 * n / mx : 0}%${col ? ";background:" + col : ""}"></span></span><b>${txt ?? n}</b></div>`;
+  function donut(parts) { const tot = parts.reduce((a, p) => a + p.n, 0) || 1, R = 42, P = 2 * Math.PI * R; let off = 0;
+    return `<div class="row" style="gap:16px"><svg viewBox="0 0 110 110" width="120" height="120" role="img" style="flex:0 0 auto"><g transform="rotate(-90 55 55)">` + parts.filter(p => p.n).map(p => { const l = P * p.n / tot, x = `<circle cx="55" cy="55" r="${R}" fill="none" stroke="${p.c}" stroke-width="16" stroke-dasharray="${l} ${P - l}" stroke-dashoffset="${-off}"/>`; off += l; return x; }).join("") +
+      `</g><text x="55" y="61" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">${parts.reduce((a, p) => a + p.n, 0)}</text></svg><div>` + parts.map(p => `<div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${p.c};margin-inline-end:7px"></span>${p.t}: <b>${p.n}</b></div>`).join("") + `</div></div>`; }
   function reportsHTML() {
-    let h = `<div class="card"><h3>${u("rTitle")}</h3><div class="muted">${new Date().toLocaleDateString()}</div></div>`;
+    const T = repMode !== "charts", G = repMode !== "tables", R = "var(--r)", GR = "var(--g2)", AM = "var(--a)";
+    let h = `<div class="card"><h3>${u("rTitle")}</h3><div class="muted">${new Date().toLocaleDateString()}</div><div class="row" style="margin-top:8px;gap:6px">` +
+      [["both", "rBoth"], ["tables", "rTab"], ["charts", "rCh"]].map(([k, n]) => `<button class="btn small ${repMode === k ? "" : "sec"}" data-rep="${k}">${u(n)}</button>`).join("") + `</div></div>`;
+    if (!db.cards.length) return h + `<div class="empty">${u("rNoData")}</div>`;
+    const live = db.cards.filter(c => !c.closed).map(c => ({ c, s: cardState(c) })), isRed = x => !x.s.last && (x.s.stale || x.c.returned);
+    if (G) h += `<div class="card"><b>${u("rAll")}</b>` + donut([{ t: u("rDone"), n: live.filter(x => x.s.last).length, c: GR }, { t: u("rWait"), n: live.filter(x => !x.s.last && !isRed(x)).length, c: AM }, { t: u("rRed"), n: live.filter(isRed).length, c: R }]) + `</div>`;
     // KPI table per track
-    h += `<div class="card" style="overflow-x:auto"><table class="sum"><tr><th></th><th>${u("total")}</th><th>${u("rOpen")}</th><th>${u("rDone")}</th><th>${u("rRemoved")}</th><th>${u("rRed")}</th></tr>` +
+    if (T) h += `<div class="card" style="overflow-x:auto"><table class="sum"><tr><th></th><th>${u("total")}</th><th>${u("rOpen")}</th><th>${u("rDone")}</th><th>${u("rRemoved")}</th><th>${u("rRed")}</th></tr>` +
       C.tracks.map(t => { const cs = cardsOf(t.id), st = cs.map(c => ({ c, s: cardState(c) }));
-        return `<tr><td>${t.icon} ${esc(tr(t.name))}</td><td><b>${cs.length}</b></td><td>${st.filter(x => !x.s.last).length}</td><td>${st.filter(x => x.s.last && !x.c.closed).length}</td><td>${cs.filter(c => c.closed).length}</td><td class="r">${st.filter(x => !x.s.last && (x.s.stale || x.c.returned)).length}</td></tr>`; }).join("") + `</table></div>`;
+        return `<tr><td>${t.icon} ${esc(tr(t.name))}</td><td><b>${cs.length}</b></td><td>${st.filter(x => !x.s.last).length}</td><td>${st.filter(x => x.s.last && !x.c.closed).length}</td><td>${cs.filter(c => c.closed).length}</td><td class="r">${st.filter(isRed).length}</td></tr>`; }).join("") + `</table></div>`;
     // red items + why
     const red = db.cards.filter(c => !cardState(c).last && redWhy(c).length);
     if (red.length) h += `<div class="card"><b>${u("rWhy")}</b>` + red.map(c => `<div class="chk" data-open="${c.id}"><div class="sp"><b>${esc(c.title)}</b><div class="muted">${track(c.track).icon} ${redWhy(c).join(" · ")}</div></div></div>`).join("") + `</div>`;
-    // bar chart by stage per track
-    C.tracks.forEach(t => { const cs = cardsOf(t.id).filter(c => !c.closed); if (!cs.length) return; const mx = Math.max(1, ...t.stages.map(s => cs.filter(c => c.stage === s.id).length));
-      h += `<div class="card"><b>${t.icon} ${esc(tr(t.name))} – ${u("byStage")}</b>` + t.stages.map(s => { const n = cs.filter(c => c.stage === s.id).length;
-        return `<div class="bar"><span class="bl">${esc(tr(s.name))}</span><span class="bt"><span style="width:${100 * n / mx}%"></span></span><b>${n}</b></div>`; }).join("") + `</div>`; });
+    // payment applications: claimed vs the latest certified amount
+    const ip = cardsOf("ipc").filter(c => !c.closed && num(c.claimed)).map(c => ({ c, a: num(c.claimed), b: num(c.client) || num(c.pm) || num(c.consultant) }));
+    if (ip.length) { const mx = Math.max(...ip.map(x => Math.max(x.a, x.b)));
+      h += `<div class="card" style="overflow-x:auto"><b>${u("rIpc")}</b>`;
+      if (G) h += ip.map(x => `<div style="margin-top:8px">${esc(x.c.title)}</div>` + barRow(u("rClaim"), x.a, mx, short(x.a), GR) + barRow(u("rCert"), x.b, mx, x.b ? short(x.b) : "–", AM)).join("");
+      if (T) h += `<table class="sum"><tr><th></th><th>${u("rClaim")}</th><th>${u("rCert")}</th><th>${u("rDiff")}</th></tr>` + ip.map(x => `<tr><td style="white-space:normal;min-width:90px">${esc(x.c.title)}</td><td>${money(x.a)}</td><td>${x.b ? money(x.b) : "–"}</td><td class="r">${x.b ? money(x.b - x.a) : "–"}</td></tr>`).join("") + `</table>`;
+      h += `</div>`; }
+    // QC of the executed work
+    const qt = C.tracks.filter(t => t.workQC).map(t => { const cs = cardsOf(t.id).filter(c => !c.closed); return { t, cs, ok: cs.filter(c => wqcOf(c) === "ok").length, no: cs.filter(c => wqcOf(c) === "no").length }; }).filter(x => x.cs.length);
+    if (qt.length) { const miss = [...new Set(qt.flatMap(x => x.cs.filter(c => wqcDue(c) && wqcOf(c) !== "ok")))];
+      h += `<div class="card" style="overflow-x:auto"><b>${u("wqc")}</b>`;
+      if (G) h += qt.map(x => `<div style="margin-top:8px">${x.t.icon} ${esc(tr(x.t.name))}</div>` + barRow(u("wqcOk"), x.ok, x.cs.length, null, GR) + barRow(u("wqcNone"), x.cs.length - x.ok - x.no, x.cs.length, null, AM) + barRow(u("wqcNo"), x.no, x.cs.length, null, R)).join("");
+      if (T) h += `<table class="sum"><tr><th></th><th>${u("wqcOk")}</th><th>${u("wqcNone")}</th><th>${u("wqcNo")}</th></tr>` + qt.map(x => `<tr><td>${x.t.icon} ${esc(tr(x.t.name))}</td><td>${x.ok}</td><td>${x.cs.length - x.ok - x.no}</td><td class="r">${x.no}</td></tr>`).join("") + `</table>`;
+      h += miss.map(c => `<div class="chk" data-open="${c.id}"><div class="sp">${track(c.track).icon} ${esc(c.title)}${wqcLine(c)}</div></div>`).join("") + `</div>`; }
+    // cards by stage per track: chart and table
+    C.tracks.forEach(t => { const cs = cardsOf(t.id).filter(c => !c.closed); if (!cs.length) return; const ns = t.stages.map(s => cs.filter(c => c.stage === s.id).length), mx = Math.max(1, ...ns);
+      h += `<div class="card" style="overflow-x:auto"><b>${t.icon} ${esc(tr(t.name))} – ${u("byStage")}</b>` + (G ? t.stages.map((s, k) => barRow(esc(tr(s.name)), ns[k], mx)).join("") : "") +
+        (repMode === "tables" ? `<table class="sum"><tr>${t.stages.map(s => `<th>${esc(tr(s.name))}</th>`).join("")}</tr><tr>${ns.map(n => `<td>${n}</td>`).join("")}</tr></table>` : "") + `</div>`; });
     // measurement records temp vs final by discipline
     const sm = cardsOf("smaj").filter(c => !c.closed);
-    if (sm.length) { const ds = [...new Set(sm.map(c => c.disc || "—"))];
-      h += `<div class="card" style="overflow-x:auto"><b>${u("smajTable")}</b><table class="sum"><tr><th></th><th>${u("kTemp")}</th><th>${u("tempNoFinal")}</th><th>${u("kFinal")}</th></tr>` +
-        ds.map(d => { const x = sm.filter(c => (c.disc || "—") === d), tm = x.filter(c => c.kind !== "final");
-          return `<tr><td>${esc(d)}</td><td>${tm.length}</td><td class="r">${tm.filter(c => !c.parent).length}</td><td>${x.filter(c => c.kind === "final").length}</td></tr>`; }).join("") + `</table></div>`; }
+    if (sm.length) { const ds = [...new Set(sm.map(c => c.disc || "—"))].map(d => { const x = sm.filter(c => (c.disc || "—") === d), tm = x.filter(c => c.kind !== "final"); return { d, t: tm.length, n: tm.filter(c => !c.parent).length, f: x.length - tm.length }; }), mx = Math.max(...ds.map(x => Math.max(x.t, x.f)));
+      h += `<div class="card" style="overflow-x:auto"><b>${u("smajTable")}</b>`;
+      if (G) h += ds.map(x => `<div style="margin-top:8px">${esc(x.d)}</div>` + barRow(u("kTemp"), x.t, mx, null, AM) + barRow(u("kFinal"), x.f, mx, null, GR)).join("");
+      if (T) h += `<table class="sum"><tr><th></th><th>${u("kTemp")}</th><th>${u("tempNoFinal")}</th><th>${u("kFinal")}</th></tr>` + ds.map(x => `<tr><td>${esc(x.d)}</td><td>${x.t}</td><td class="r">${x.n}</td><td>${x.f}</td></tr>`).join("") + `</table>`;
+      h += `</div>`; }
     const wos = cardsOf("wo").filter(c => !c.closed && !woLinked(c).length);
     if (cardsOf("wo").length) h += `<div class="card"><b>${u("woOpen", wos.length)}</b>${wos.map(c => `<div class="chk" data-open="${c.id}"><div class="sp">${esc(c.title)}</div></div>`).join("")}</div>`;
     const vs = cardsOf("var").filter(c => !c.closed);
-    if (vs.length) h += `<div class="card"><b>${u("varAmt", short(vs.reduce((a, c) => a + num(c.claimed), 0)), short(vs.reduce((a, c) => a + num(c.approved), 0)))}</b></div>`;
+    if (vs.length) { const va = vs.reduce((a, c) => a + num(c.claimed), 0), vb = vs.reduce((a, c) => a + num(c.approved), 0);
+      h += `<div class="card"><b>${u("varAmt", short(va), short(vb))}</b>${G && va ? barRow(u("rClaim"), va, Math.max(va, vb), short(va), GR) + barRow(u("approvedAmt"), vb, Math.max(va, vb), short(vb), AM) : ""}</div>`; }
     return h;
   }
   const woLinked = w => db.cards.filter(c => c.wo === w.id);
@@ -311,6 +347,7 @@
         ${c.closed && c.closed.to ? `<div class="muted">${u("mergedInto", esc((byId(c.closed.to) || {}).title || ""))}</div>` : ""}
         ${t.smaj && c.kind !== "final" && !c.closed ? `<div class="muted">${c.parent ? "🔗 " + u("inFinal") + ": " + esc((byId(c.parent) || {}).title || "") : `<span style="color:var(--r)">${u("noFinal")}</span>`}</div>` : ""}
         ${t.smaj && c.kind === "final" ? `<div class="muted">${u("tempsIn", cardsOf("smaj").filter(x => x.parent === c.id).length)}${c.qty ? " · " + u("amount") + ": " + money(smajAmt(c)) : ""}</div>` : ""}
+        ${t.workQC && !c.closed ? wqcLine(c) : ""}
         ${t.id === "wo" && !c.closed ? `<div class="muted">${woLinked(c).length ? u("linkedItems") + ": " + woLinked(c).length : `<span style="color:var(--r)">${u("notIncluded")}</span>`}</div>` : ""}
         ${t.estimate ? `<div class="muted">${u("estTotal", money(estTotal(c)))}</div>` : ""}</div>`;
     }).join("");
@@ -387,6 +424,7 @@
     if (c.reqDocs && c.reqDocs.length) h += `<div style="margin-top:8px"><b>${u("reqDocs")}</b></div>` + c.reqDocs.map((d, k) =>
       `<label class="chk"><input type="checkbox" data-req="${k}" ${d.ok ? "checked" : ""}><span>${esc(d.t)} <span class="muted">(rev ${d.rev})</span></span></label>`).join("");
     if (t.woLink) h += `<label style="display:block;margin-top:8px">${u("wo")}</label><select data-x="wo">${opt("", u("woNone"))}${cardsOf("wo").map(w => opt(w.id, w.title, c.wo === w.id)).join("")}</select>`;
+    if (t.workQC) h += `<div class="row" style="margin-top:8px"><div class="sp"><label>${u("wqc")}</label><select data-x="wqc">${opt("", u("wqcNone"), !wqcOf(c))}${opt("ok", u("wqcOk"), wqcOf(c) === "ok")}${opt("no", u("wqcNo"), wqcOf(c) === "no")}</select></div><div class="sp"><label>${u("wqcRef")}</label><input data-txt="wqcRef" value="${esc(c.wqcRef || (byId(c.linkedFrom) || {}).wqcRef || "")}"></div></div><div class="muted">${!c.wqc && wqcOf(c) ? u("wqcFrom") : u("wqcHint")}</div>`;
     if (t.id === "wo") { const li = woLinked(c);
       h += `<div style="margin-top:8px"><b>${u("linkedItems")}</b></div>` + (li.length ? li.map(x => `<div class="chk" data-go="${x.id}"><div class="sp">${track(x.track).icon} ${esc(x.title)} <span class="muted">· ${esc(cardState(x).label)}</span></div></div>`).join("") : `<div class="muted" style="color:var(--r)">${u("notIncluded")}</div>`); }
     if (t.makeSmaj) { const sm = cardsOf("smaj").filter(x => x.linkedFrom === c.id);
@@ -423,6 +461,7 @@
     root.querySelectorAll("[data-req]").forEach(b => b.onchange = () => { c.reqDocs[b.dataset.req].ok = b.checked; save(); });
     root.querySelectorAll("[data-x]").forEach(b => b.onchange = () => { const k = b.dataset.x; c[k] = b.value; if (k === "kind" && b.value === "final") c.parent = "";
       log(c, k + ": " + (b.options[b.selectedIndex] || {}).text); if (k === "parent" && b.value && c.stage === "signed") { c.stage = "inipc"; c.stageDate = today(); } re(); });
+    root.querySelectorAll("[data-txt]").forEach(b => b.onchange = () => { c[b.dataset.txt] = b.value.trim(); re(); });
     root.querySelectorAll("[data-n]").forEach(b => b.onchange = () => { c[b.dataset.n] = b.value.replace(/[^\d.]/g, ""); re(); });
     root.querySelectorAll("[data-a]").forEach(b => b.onchange = () => { (c.adj = c.adj || {})[b.dataset.a] = b.dataset.a === "p" ? b.value : b.value.replace(/[^\d.]/g, ""); re(); });
     root.querySelectorAll("[data-row]").forEach(b => b.onchange = () => { c.rows[b.dataset.row][b.dataset.k] = b.dataset.k === "q" || b.dataset.k === "r" ? b.value.replace(/[^\d.]/g, "") : b.value; re(); });

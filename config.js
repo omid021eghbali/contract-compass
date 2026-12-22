@@ -40,7 +40,7 @@ window.CC_CONFIG = {
       icon: "📝",
       name: { fa: "صورت‌جلسه اجرایی", en: "Site work reports" },
       hint: { fa: "صورت‌جلسه‌ای که مهندس اجرا می‌آورد ← صورت‌مجلس", en: "Report from the site engineer → measurement record" },
-      askExtraWork: true, disciplineField: true, canRemove: true, woLink: true, makeSmaj: true,
+      askExtraWork: true, disciplineField: true, canRemove: true, woLink: true, makeSmaj: true, workQC: true,
       stages: [
         { id: "onsite", owner: "site", name: { fa: "در اجرا", en: "With site engineer" },
           next: { fa: "مهندس اجرا صورت‌جلسه را تکمیل و امضای مشاور را بگیرد.", en: "The site engineer completes the report and gets the consultant's signature." },
@@ -57,7 +57,8 @@ window.CC_CONFIG = {
             { fa: "امضای پیمانکار", en: "Contractor signature" },
             { fa: "امضای مشاور / ناظر", en: "Consultant / supervisor signature" },
             { fa: "امضای مدیر طرح (اگر لازم است)", en: "Project manager signature (if required)" },
-            { fa: "کار خارج از نقشه بررسی شد", en: "Checked for work outside the drawings" } ] },
+            { fa: "کار خارج از نقشه بررسی شد", en: "Checked for work outside the drawings" },
+            { fa: "گزارش QC بعد از اجرا (پیوست)", en: "QC report after execution (attached)" } ] },
         { id: "measured", owner: "us", name: { fa: "صورت‌مجلس زده شد", en: "Measurement record prepared" },
           next: { fa: "صورت‌مجلس را به صورت‌وضعیت این دوره اضافه کن.", en: "Add the record to this period's payment application." },
           checklist: [
@@ -78,14 +79,15 @@ window.CC_CONFIG = {
       icon: "📐",
       name: { fa: "صورت‌مجلس", en: "Measurement records" },
       hint: { fa: "موقت ← قطعی ← صورت‌وضعیت", en: "Temporary → final → payment application" },
-      disciplineField: true, canRemove: true, woLink: true, smaj: true,
+      disciplineField: true, canRemove: true, woLink: true, smaj: true, workQC: true,
       stages: [
         { id: "draft", owner: "us", name: { fa: "در دست تهیه", en: "In preparation" },
           next: { fa: "ریزمتره و نقشه را کامل کن و برای امضا بفرست.", en: "Complete the take-off and drawings, then send for signature." },
           checklist: [
             { fa: "ریزمتره", en: "Detailed take-off" },
             { fa: "نقشه اجرایی / ازبیلت", en: "Execution / as-built drawing" },
-            { fa: "ردیف فهرست‌بها یا قیمت جدید", en: "Price-list item or new rate" } ],
+            { fa: "ردیف فهرست‌بها یا قیمت جدید", en: "Price-list item or new rate" },
+            { fa: "گزارش QC بعد از اجرا (پیوست)", en: "QC report after execution (attached)" } ],
           prompt: { fa: "برای صورت‌مجلس «{title}» جدول متره بساز: ردیف، شرح، واحد، مقدار قبلی، این دوره، تجمعی، ردیف فهرست‌بها.", en: "For the measurement record \"{title}\" build a take-off table: item, description, unit, previous, this period, cumulative, price-list item." } },
         { id: "signing", owner: "consultant", name: { fa: "در دست امضا", en: "Out for signature" },
           next: { fa: "امضای مشاور و پیمانکار را بگیر.", en: "Get the consultant's and contractor's signatures." },
@@ -199,7 +201,7 @@ window.CC_CONFIG = {
           checklist: [
             { fa: "خروجی PDF صورت‌وضعیت", en: "Payment application PDF" },
             { fa: "نقشه‌های ازبیلت", en: "As-built drawings" },
-            { fa: "گزارش‌های QC", en: "QC records" },
+            { fa: "گزارش‌های QC (ورود کالا + بعد از اجرا)", en: "QC records (materials + executed work)" },
             { fa: "رسیدها و فاکتورها", en: "Receipts and invoices" } ] },
         { id: "consultant", owner: "consultant", name: { fa: "بررسی مشاور", en: "Consultant review" },
           next: { fa: "مبلغ تأییدشده‌ی مشاور را ثبت کن.", en: "Record the consultant's certified amount." },
