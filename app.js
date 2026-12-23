@@ -75,6 +75,16 @@
     pFiles: ["Contract documents", "مدارک قرارداد"], prices: ["Price list", "فهرست‌بها"], item: ["Item", "ردیف"], matRate: ["Material rate", "فی مصالح"],
     invoices: ["Invoices", "فاکتورها"], invNo: ["Invoice no.", "شماره فاکتور"], supplier: ["Supplier", "تأمین‌کننده"], linked: ["Linked item", "کارت مرتبط"],
     noRows: ["No rows yet.", "هنوز ردیفی نیست."], files: ["Files", "فایل‌ها"],
+    // ---- v2.5: unit price analysis inside a new-rate card ----
+    pa: ["🧮 Price analysis", "🧮 آنالیز قیمت"], paHint: ["For ONE unit of the item. Labour and equipment at base-date rates, material and transport from the invoices.", "برای یک واحد از آیتم. نیرو و ماشین با نرخ دوره‌ی مبنا، مصالح و حمل از روی فاکتور."],
+    paL: ["Labour", "نیروی انسانی"], paE: ["Equipment", "ماشین‌آلات"], paM: ["Material", "مصالح"], paT: ["Transport", "حمل"], paType: ["Type", "نوع"], paPct: ["Presence / waste %", "حضور / پرت ٪"], paEff: ["Efficiency %", "راندمان ٪"],
+    paF: ["Contract factors (total)", "ضرایب پیمان (کل)"], paIn: ["Invoice-date index", "شاخص دوره‌ی فاکتور"], paCons: ["Consultant unit price", "بهای واحد مشاور"], paSub: ["Subcontractor price (labour + equipment)", "قیمت پیمانکار جزء (نیرو + ماشین)"],
+    paSent: ["Letter sent (no., date)", "نامه‌ی ارسال (شماره، تاریخ)"], paGot: ["Letter received (no., date)", "نامه‌ی دریافت (شماره، تاریخ)"],
+    paSum: ["Labour {0} + equipment {1} + material {2} + transport {3}", "نیرو {0} + ماشین {1} + مصالح {2} + حمل {3}"], paUnit: ["Unit price: {0}", "بهای واحد: {0}"], paFac: ["with factors: {0}", "با ضرایب: {0}"], paTot: ["Total for the quantity: {0}", "جمع برای کل مقدار: {0}"],
+    paRule: ["Invoice price ÷ index ratio ÷ contract factors, so nothing is counted twice. Index ratio now: {0}", "قیمت فاکتور ÷ نسبت شاخص ÷ ضرایب پیمان، تا چیزی دو بار حساب نشود. نسبت شاخص الان: {0}"], paUse: ["Use total as claimed amount", "جمع را در مبلغ ادعا بگذار"],
+    pwIdx: ["Invoice prices are not brought back to the base date (index missing)", "قیمت فاکتورها به دوره‌ی مبنا برنگشته (شاخص خالی است)"], pwF: ["Contract factors are empty: invoice prices may be counted twice", "ضرایب پیمان خالی است: شاید قیمت فاکتور دو بار حساب شود"],
+    pwEff: ["Check presence / efficiency: {0}", "حضور / راندمان را چک کن: {0}"], pwRow: ["Row without quantity or rate: {0}", "ردیف بدون مقدار یا قیمت: {0}"], pwClaim: ["Claimed amount {0} is not the same as the analysis {1}", "مبلغ ادعا {0} با آنالیز {1} یکی نیست"],
+    pwLoss: ["Loss: the subcontractor costs {0}, we get {1}", "ضرر: پیمانکار {0} می‌گیرد، ما {1} می‌گیریم"], pwCons: ["Consultant reduced the price by {0} ({1}%)", "مشاور قیمت را {0} کم کرده ({1}٪)"],
     // ---- v2.4 ----
     syConn: ["🔗 Connect to the agent folder", "🔗 وصل کردن به پوشه‌ی ایجنت"], syOff: ["Disconnect", "قطع اتصال"], syAgain: ["🔗 Tap to continue the agent sync", "🔗 برای ادامه‌ی همگام‌سازی با ایجنت بزن"],
     syNote: ["On a computer (Chrome or Edge): choose the folder ContractAgents\\inputs\\compass once. After that every change is written there by itself. The agent sends what it reads to its AI service, so use only data you may share.", "روی کامپیوتر (Chrome یا Edge): یک بار پوشه‌ی ContractAgents\\inputs\\compass را انتخاب کن. بعد از آن هر تغییر خودش آنجا ذخیره می‌شود. ایجنت این داده را برای هوش مصنوعی می‌فرستد؛ فقط داده‌ی مجاز بگذار."],
@@ -182,6 +192,24 @@
     if (!base || !i0 || !i1) return null;
     const v = base * (i1 - i0) / i0 * k; return { base, v, total: base + v };
   }
+  // unit price analysis of a new rate: labour/equipment at base-date rates; invoice prices back to the base date and without the contract factors
+  const two = n => (n === "" || n == null || isNaN(n)) ? "–" : Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct = (v, d) => v === undefined || v === "" ? d : num(v) / 100, PT = ["l", "e", "m", "t"], ptName = k => u({ l: "paL", e: "paE", m: "paM", t: "paT" }[k] || "paL");
+  function paCalc(c) {
+    const a = c.pa; if (!a || !(a.rows || []).length) return null;
+    const k = num((db.project.terms || {}).adjK) || C.adjustK, i0 = num(a.i0), i1 = num(a.in), F = num(a.f) || 1, D = i0 && i1 ? 1 - k + k * i1 / i0 : 1, o = { l: 0, e: 0, m: 0, t: 0 }, w = [], up = [];
+    const rows = a.rows.map((r, n) => { const s = r.s || "l", own = s === "l" || s === "e", ef = pct(r.e, 1), v = own ? (ef ? num(r.q) * pct(r.p, 1) / ef * num(r.r) : 0) : num(r.q) * (1 + pct(r.p, 0)) * num(r.r) / D / F;
+      const nm = r.d || ptName(s) + " " + (n + 1); if (!num(r.q) || !num(r.r)) up.push(nm); else if (own && (ef < .2 || ef > 1 || pct(r.p, 1) > 1)) w.push(["warn", u("pwEff", esc(nm))]);
+      o[s] += v; return v; });
+    const price = o.l + o.e + o.m + o.t, total = price * num(a.qty), inv = a.rows.some(r => (r.s === "m" || r.s === "t") && num(r.r));
+    if (up.length) w.push(["warn", u("pwRow", esc(up.join(", ")))]);
+    if (inv && !(i0 && i1)) w.push(["warn", u("pwIdx")]); if (inv && !num(a.f)) w.push(["warn", u("pwF")]);
+    if (num(c.claimed) && total && Math.abs(num(c.claimed) - total) > Math.max(1, total * .001)) w.push(["warn", u("pwClaim", two(num(c.claimed)), two(total))]);
+    const own = (o.l + o.e) * F; if (num(a.sub) && num(a.sub) > own) w.push(["red", u("pwLoss", two(num(a.sub)), two(own))]);
+    if (num(a.cons) && price > num(a.cons)) w.push(["", u("pwCons", two(price - num(a.cons)), (100 * (price - num(a.cons)) / price).toFixed(1))]);
+    return { rows, o, D, F, price, withF: price * F, total, w };
+  }
+  const paPrice = c => { const r = paCalc(c); return r ? Math.round(r.price * 100) / 100 : ""; };
   // material balance numbers for one material row
   function matCalc(m) {
     const rec = cardsOf("mos").filter(c => c.mat === m.id).reduce((a, c) => a + num(c.qty), 0) + num(m.recX);
@@ -480,7 +508,7 @@
       ...w(t.smaj || t.matQty, "qty", u("qty"), 11, "money", n(c => c.qty)), ...w(t.smaj, "rate", u("rate"), 12, "money", n(c => c.rate)), ...w(t.smaj, "fk", u("floorK"), 10, "money", n(c => c.floorK)),
       ...w(t.smaj, "amt", u("amount"), 15, "money", r => smajAmt(r.c), (i, L) => `N(${L("qty")}${i})*N(${L("rate")}${i})*IF(${L("fk")}${i}="",1,${L("fk")}${i})`),
       ...w(t.estimate, "amt", u("amount"), 15, "money", r => estTotal(r.c)),
-      ...w(t.ipc || t.amounts, "claimed", u("rClaim"), 15, "money", n(c => c.claimed)), ...w(t.amounts, "approved", u("approvedAmt"), 15, "money", n(c => c.approved)),
+      ...w(t.ipc || t.amounts, "claimed", u("rClaim"), 15, "money", n(c => c.claimed)), ...w(t.amounts, "approved", u("approvedAmt"), 15, "money", n(c => c.approved)), ...w(t.id === "var", "up", u("paUnit", "").replace(/[:\s]+$/, ""), 14, "money", r => paPrice(r.c)), ...w(t.id === "var", "upc", u("paCons"), 14, "money", r => num((r.c.pa || {}).cons) || ""),
       ...w(t.ipc, "consultant", u("consultant"), 15, "money", n(c => c.consultant)), ...w(t.ipc, "pm", u("pm"), 15, "money", n(c => c.pm)), ...w(t.ipc, "client", u("client"), 15, "money", n(c => c.client)),
       ...w(t.ipc, "cert", u("rCert"), 15, "money", r => certOf(r.c), (i, L) => `IF(N(${L("client")}${i})>0,${L("client")}${i},IF(N(${L("pm")}${i})>0,${L("pm")}${i},N(${L("consultant")}${i})))`), ...w(t.ipc, "paid", u("paid"), 15, "money", n(c => c.paid)),
       ["date", u("date"), 12, "date", r => serial(r.c.date)], ["loc", u("loc"), 18, "", r => r.c.loc], ...w(t.disciplineField, "resp", u("preparedBy"), 15, "", r => r.c.resp),
@@ -554,16 +582,16 @@
     const en = o => (o && o.en) || "", rows = db.cards.map(rowOf), clone = x => JSON.parse(JSON.stringify(x));
     const pick = f => ({ name: f.name, type: f.type, size: f.size, date: f.date, stage: f.stage, item: f.item });
     const cards = rows.map(r => { const o = clone(r.c); if (o.files) o.files = o.files.map(pick);
-      o.calc = { stageName: en(r.s.st.name), owner: r.who, days: r.open ? r.s.age : 0, overdue: r.red, status: r.closed ? "removed" : r.done ? "done" : r.ret ? "returned" : "open", approved: r.ok, qc: r.qc, missingDocs: r.open ? r.s.list.filter((_, k) => !r.s.ticks[k]).map(en) : [], amount: r.amt }; return o; });
+      o.calc = { stageName: en(r.s.st.name), owner: r.who, days: r.open ? r.s.age : 0, overdue: r.red, status: r.closed ? "removed" : r.done ? "done" : r.ret ? "returned" : "open", approved: r.ok, qc: r.qc, missingDocs: r.open ? r.s.list.filter((_, k) => !r.s.ticks[k]).map(en) : [], amount: r.amt }; const pa = paCalc(r.c); if (pa) { const q = x => Math.round(x * 1e4) / 1e4; o.calc.priceAnalysis = { labour: q(pa.o.l), equipment: q(pa.o.e), material: q(pa.o.m), transport: q(pa.o.t), indexRatio: q(pa.D), factor: pa.F, unitPrice: q(pa.price), unitPriceWithFactors: q(pa.withF), total: q(pa.total) }; } return o; });
     const totals = {}; C.tracks.forEach(t => { const R = rows.filter(r => r.c.track === t.id), m = sums(R), o = { total: m.total, open: m.open, approved: m.ok, done: m.done, returned: m.ret, overdue: m.red, removed: m.closed, withNow: {} };
       WHO.forEach((k, i) => { if (m.who[i]) o.withNow[k] = m.who[i]; }); if (t.workQC) o.qc = { approved: m.qc.ok, notInspected: m.qc.none, rejected: m.qc.no }; const live = R.filter(r => !r.closed).map(r => r.c), sum = f => Math.round(live.reduce((a, c) => a + f(c), 0) * 100) / 100;
       if (t.ipc) o.amounts = { claimed: sum(c => num(c.claimed)), certified: sum(certOf), paid: sum(c => num(c.paid)) }; else if (t.amounts) o.amounts = { claimed: sum(c => num(c.claimed)), approved: sum(c => num(c.approved)) };
       else if (t.smaj) o.amounts = { finalRecords: sum(c => c.kind === "final" ? smajAmt(c) : 0) }; else if (t.estimate) o.amounts = { estimates: sum(estTotal) };
       totals[t.id] = o; });
     const p = clone(db.project); p.files = (p.files || []).map(pick);
-    return { format: "contract-compass-agent", formatVersion: 1, app: "2.4", exported: today(), overdueAfterDays: C.staleDays, defaultAdjustK: C.adjustK, disciplines: discs(),
+    return { format: "contract-compass-agent", formatVersion: 1, app: "2.5", exported: today(), overdueAfterDays: C.staleDays, defaultAdjustK: C.adjustK, disciplines: discs(),
       legend: { owners: C.owners, tracks: C.tracks.map(t => ({ id: t.id, name: en(t.name), nameFa: t.name.fa, approvedFromStage: t.okFrom, qcAfterExecution: !!t.workQC, stages: t.stages.map(x => ({ id: x.id, name: en(x.name), owner: x.owner, documents: (x.checklist || []).map(en) })) })),
-        fields: { calc: "values worked out by the app on the export date; check them against the raw fields", with: "who has the item now, set by hand (overrides the stage owner)", wqc: "QC after execution: ok / no / empty = not inspected; a measurement record inherits it from linkedFrom", wqcRef: "QC report number", wo: "linked work order (card id)", linkedFrom: "site report or item this one was made from (card id)", parent: "final measurement record that contains this temporary one", kind: "temp / final", floorK: "floor coefficient, empty = 1", mat: "material id in materials", closed: "removed or merged (type, reason, into)", rows: "subcontract estimate lines: d description, u unit, q quantity, r rate", checks: "ticked documents per stage, same order as legend documents" } },
+        fields: { calc: "values worked out by the app on the export date; check them against the raw fields", with: "who has the item now, set by hand (overrides the stage owner)", wqc: "QC after execution: ok / no / empty = not inspected; a measurement record inherits it from linkedFrom", wqcRef: "QC report number", wo: "linked work order (card id)", linkedFrom: "site report or item this one was made from (card id)", parent: "final measurement record that contains this temporary one", kind: "temp / final", floorK: "floor coefficient, empty = 1", mat: "material id in materials", closed: "removed or merged (type, reason, into)", rows: "subcontract estimate lines: d description, u unit, q quantity, r rate", pa: "unit price analysis of a new rate, for ONE unit: unit, qty = total quantity, i0 base index, in = invoice-date index, f = total contract factors, cons = consultant unit price, sub = subcontractor price for labour + equipment, sent / got = letters. pa.rows: s l labour / e equipment / m material / t transport, d description, q quantity, p = crew presence % (l, e; empty 100) or waste % (m, t; empty 0), e = efficiency % (l, e; empty 100), r rate. Amount l,e = q x p / e x r. Amount m,t = q x (1 + p) x r / indexRatio / f. indexRatio = (1 - k) + k x in / i0, k = project.terms.adjK or defaultAdjustK; empty index or factor counts as 1", checks: "ticked documents per stage, same order as legend documents" } },
       totals, project: p, materials: db.mat.map(m => ({ ...m, calc: matCalc(m) })), cards };
   }
   async function agentExport() {
@@ -693,6 +721,14 @@
       h += `<div style="margin-top:8px"><b>${u("items")}</b></div><div style="overflow-x:auto"><table class="sum est"><tr><th>${u("desc")}</th><th>${u("unit")}</th><th>${u("qty")}</th><th>${u("rate")}</th><th>${u("amount")}</th><th></th></tr>` +
         rows.map((r, k) => `<tr><td><input data-row="${k}" data-k="d" value="${esc(r.d || "")}"></td><td><input data-row="${k}" data-k="u" value="${esc(r.u || "")}"></td><td><input inputmode="decimal" data-row="${k}" data-k="q" value="${esc(r.q || "")}"></td><td><input inputmode="decimal" data-row="${k}" data-k="r" value="${esc(r.r || "")}"></td><td>${money(num(r.q) * num(r.r))}</td><td><a data-rdel="${k}">✕</a></td></tr>`).join("") +
         `</table></div><div class="row"><button class="btn small sec" data-radd>${u("addRow")}</button><span class="sp"></span><b>${u("estTotal", money(estTotal(c)))}</b></div>`; }
+    if (t.id === "var") { const a = c.pa || {}, r = paCalc(c), P = (k, l, x) => `<label>${u(l)}</label><input ${x ? "" : `inputmode="decimal" `}data-p="${k}" value="${esc(a[k] ?? "")}">`;
+      h += `<details class="pa" style="margin-top:12px" ${paOpen === c.id ? "open" : ""}><summary><b>${u("pa")}</b>${r ? ` <span class="muted">· ${u("paUnit", two(r.price))}</span>` : ""}</summary><div class="muted">${u("paHint")}</div><div class="amts">${P("unit", "unit", 1)}${P("qty", "qty")}${P("i0", "i0")}${P("in", "paIn")}${P("f", "paF")}</div>
+        <div style="overflow-x:auto"><table class="sum est"><tr><th>${u("paType")}</th><th>${u("desc")}</th><th>${u("qty")}</th><th>${u("paPct")}</th><th>${u("paEff")}</th><th>${u("rate")}</th><th>${u("amount")}</th><th></th></tr>` +
+        (a.rows || []).map((x, k) => { const own = !x.s || x.s === "l" || x.s === "e", I = (f, w, txt) => `<td><input ${txt ? "" : `inputmode="decimal" `}style="min-width:${w}px" data-pr="${k}" data-k="${f}" value="${esc(x[f] ?? "")}"${f === "p" ? ` placeholder="${own ? 100 : 0}"` : f === "e" ? ` placeholder="100"` : ""}></td>`;
+          return `<tr><td><select data-pr="${k}" data-k="s" style="margin:0;padding:4px;min-width:118px">${PT.map(y => opt(y, ptName(y), (x.s || "l") === y)).join("")}</select></td>${I("d", 130, 1)}${I("q", 58)}${I("p", 58)}${own ? I("e", 58) : "<td>–</td>"}${I("r", 70)}<td data-pamt="${k}">${two(r ? r.rows[k] : 0)}</td><td><a data-pdel="${k}">✕</a></td></tr>`; }).join("") +
+        `</table></div><div class="row" style="flex-wrap:wrap">${PT.map(y => `<button class="btn small sec" data-padd="${y}">+ ${ptName(y)}</button>`).join("")}</div>` +
+        `<div data-pares>${paRes(c)}</div>` +
+        `<div class="amts">${P("cons", "paCons")}${P("sub", "paSub")}${P("sent", "paSent", 1)}${P("got", "paGot", 1)}</div></details>`; }
     if (t.adjust) { const a = c.adj || {}, r = adjCalc(c);
       h += `<div style="margin-top:10px"><b>${u("adj")}</b></div><div class="amts"><label>${u("period")}</label><input data-a="p" value="${esc(a.p || "")}" placeholder="1405-Q1">
         <label>${u("i0")}</label><input inputmode="decimal" data-a="i0" value="${esc(a.i0 || "")}"><label>${u("in")}</label><input inputmode="decimal" data-a="in" value="${esc(a.in || "")}">
@@ -701,8 +737,19 @@
     if (c.closed) h += `<div class="next" style="background:#eee;color:#333">${u(c.closed.type === "merged" ? "rmMerged" : "rmRemoved")}${c.closed.reason ? ": " + esc(c.closed.reason) : ""}${c.closed.to ? "<br>" + u("mergedInto", esc((byId(c.closed.to) || {}).title || "")) : ""}</div>`;
     return h;
   }
+  let paOpen = "";
+  function paRes(c) { const a = c.pa || {}, r = paCalc(c); return (r ? `<div class="next" style="margin-top:8px"><b>${u("paUnit", two(r.price))}</b> · ${u("paFac", two(r.withF))}<div class="muted">${u("paSum", two(r.o.l), two(r.o.e), two(r.o.m), two(r.o.t))}</div>${num(a.qty) ? `<div>${u("paTot", two(r.total))}</div><button class="btn small sec" data-puse style="margin-top:6px">${u("paUse")}</button>` : ""}</div><div class="muted">${u("paRule", r.D.toFixed(4))}</div>` + r.w.map(([q, x]) => `<div class="badge ${q}" style="display:block;margin-top:4px;white-space:normal">${x}</div>`).join("") : ""); }
   function bindExtra(root, c, s, id) {
-    const re = () => { save(); render(); openCard(id); };
+    const re = () => { const m = $("#modal"), q = m && (m.querySelector(".sheet") || m), y = q ? q.scrollTop : 0; save(); render(); openCard(id); const m2 = $("#modal"), q2 = m2 && (m2.querySelector(".sheet") || m2); if (q2) q2.scrollTop = y; };
+    const dec = v => v.replace(/[۰-۹]/g, x => "۰۱۲۳۴۵۶۷۸۹".indexOf(x)).replace(/٫/g, ".").replace(/[^\d.]/g, ""), PA = () => (c.pa = c.pa || { rows: [] });
+    // numbers are updated in place, so the next field keeps the focus
+    const upd = () => { save(); render(); const r = paCalc(c); root.querySelectorAll("[data-pamt]").forEach(d => { d.textContent = two(r ? r.rows[d.dataset.pamt] : 0); }); root.querySelector("[data-pares]").innerHTML = paRes(c); const m = root.querySelector("details.pa summary .muted"); if (m && r) m.textContent = "· " + u("paUnit", two(r.price)); use(); };
+    root.querySelectorAll("[data-p]").forEach(b => b.onchange = () => { const k = b.dataset.p; b.value = PA()[k] = ["unit", "sent", "got"].includes(k) ? b.value.trim() : dec(b.value); upd(); });
+    root.querySelectorAll("[data-pr]").forEach(b => b.onchange = () => { const k = b.dataset.k; if (k !== "s" && k !== "d") b.value = dec(b.value); c.pa.rows[b.dataset.pr][k] = b.value; if (k === "s") re(); else upd(); });
+    root.querySelectorAll("[data-pdel]").forEach(b => b.onclick = () => { c.pa.rows.splice(Number(b.dataset.pdel), 1); re(); });
+    root.querySelectorAll("[data-padd]").forEach(b => b.onclick = () => { const a = PA(); (a.rows = a.rows || []).push({ s: b.dataset.padd }); a.rows.sort((x, y) => PT.indexOf(x.s || "l") - PT.indexOf(y.s || "l")); re(); });
+    const use = () => { const pu = root.querySelector("[data-puse]"); if (pu) pu.onclick = () => { c.claimed = String(Math.round(paCalc(c).total * 100) / 100); log(c, u("claimedAmt") + ": " + two(num(c.claimed)) + " (" + u("pa").replace(/^\S+ /, "") + ")"); re(); }; }; use();
+    root.querySelectorAll("details.pa").forEach(b => b.ontoggle = () => { paOpen = b.open ? c.id : ""; });
     root.querySelectorAll("[data-req]").forEach(b => b.onchange = () => { c.reqDocs[b.dataset.req].ok = b.checked; save(); });
     root.querySelectorAll("[data-x]").forEach(b => b.onchange = () => { const k = b.dataset.x; c[k] = b.value; if (k === "kind" && b.value === "final") c.parent = "";
       log(c, k + ": " + (b.options[b.selectedIndex] || {}).text); if (k === "parent" && b.value && c.stage === "signed") { c.stage = "inipc"; c.stageDate = today(); delete c.with; } re(); });
@@ -731,6 +778,8 @@
         c.closed = { type, reason: root.querySelector("[data-r]").value.trim(), to: root.querySelector("[data-to]").value, date: today() };
         log(c, u(type === "merged" ? "rmMerged" : "rmRemoved") + (c.closed.reason ? ": " + c.closed.reason : "")); save(); render(); openCard(c.id); }; });
   }
+  function paText(c) { const r = paCalc(c); if (!r) return []; const a = c.pa, strip = x => x.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    return [`- ${u("pa").replace(/^\S+ /, "")}: ${u("paUnit", two(r.price))}${a.unit ? " / " + a.unit : ""} (${u("paSum", two(r.o.l), two(r.o.e), two(r.o.m), two(r.o.t))})`, ...a.rows.map((x, k) => `  · ${ptName(x.s || "l")}: ${x.d || "–"} · ${x.q || 0} × ${x.r || 0} → ${two(r.rows[k])}`), num(a.cons) ? `- ${u("paCons")}: ${two(num(a.cons))}` : "", ...r.w.map(x => "- ⚠ " + strip(x[1]))].filter(Boolean); }
   function buildPrompt(c, s, task) {
     const t = s.t, nxt = t.stages[s.i + 1];
     const done = s.list.filter((_, k) => s.ticks[k]).map(x => "- " + tr(x));
@@ -742,7 +791,7 @@
       "به یک کارشناس قرارداد در پروژه‌ی ساختمانی کمک می‌کنی. واضح و کاربردی به فارسی جواب بده.",
       "", "مشخصات مورد", `- مسیر: ${tr(t.name)}`, `- عنوان: ${c.title}`,
       c.ref ? `- شماره: ${c.ref}` : "", c.disc ? `- رشته: ${c.disc}` : "", c.desc ? `- شرح: ${c.desc}` : "", c.loc ? `- محل: ${c.loc}` : "", c.date ? `- تاریخ: ${c.date}` : "",
-      c.claimed ? `- مبلغ ادعا: ${c.claimed}` : "", c.approved ? `- مبلغ تأییدشده: ${c.approved}` : "", c.consultant ? `- مبلغ مشاور: ${c.consultant}` : "", c.pm ? `- مبلغ مدیر طرح: ${c.pm}` : "", c.client ? `- مبلغ کارفرما: ${c.client}` : "", c.paid ? `- پرداخت‌شده: ${c.paid}` : "",
+      c.claimed ? `- مبلغ ادعا: ${c.claimed}` : "", c.approved ? `- مبلغ تأییدشده: ${c.approved}` : "", ...paText(c), c.consultant ? `- مبلغ مشاور: ${c.consultant}` : "", c.pm ? `- مبلغ مدیر طرح: ${c.pm}` : "", c.client ? `- مبلغ کارفرما: ${c.client}` : "", c.paid ? `- پرداخت‌شده: ${c.paid}` : "",
       `- مرحله‌ی فعلی: ${s.label} (مرحله ${s.i + 1} از ${t.stages.length})`, nxt ? `- مرحله‌ی بعد: ${tr(nxt.name)}` : "",
       c.returned ? `- وضعیت: با نظر مشاور برگشت خورده (بازنگری ${c.rev || 1})` : "", c.notes ? `- یادداشت: ${c.notes}` : "",
       "", "مدارک آماده", done.length ? done.join("\n") : "- هنوز هیچ",
@@ -756,7 +805,7 @@
       "", "ITEM", `- Track: ${tr(t.name)}`, `- Title: ${c.title}`,
       c.ref ? `- Reference: ${c.ref}` : "", c.disc ? `- Discipline: ${c.disc}` : "", c.desc ? `- Description: ${c.desc}` : "",
       c.loc ? `- Location: ${c.loc}` : "", c.date ? `- Date: ${c.date}` : "",
-      c.claimed ? `- Claimed amount: ${c.claimed}` : "", c.approved ? `- Approved amount: ${c.approved}` : "",
+      c.claimed ? `- Claimed amount: ${c.claimed}` : "", c.approved ? `- Approved amount: ${c.approved}` : "", ...paText(c),
       c.consultant ? `- Consultant amount: ${c.consultant}` : "", c.pm ? `- Project manager amount: ${c.pm}` : "", c.client ? `- Client amount: ${c.client}` : "", c.paid ? `- Paid: ${c.paid}` : "",
       `- Current stage: ${s.label} (stage ${s.i + 1} of ${t.stages.length})`, nxt ? `- Next stage: ${tr(nxt.name)}` : "",
       c.returned ? `- Status: returned by the consultant with comments (revision ${c.rev || 1})` : "",
@@ -837,7 +886,7 @@
       <label style="display:block;margin-top:14px">${u("discLines")}</label><textarea rows="5" data-discs>${esc(discs().join("\n"))}</textarea>
       <button class="btn small" data-savediscs>${u("saveDisc")}</button>
       <p class="muted" style="margin-top:14px">${u("cfgNote")}</p>
-      <p class="muted">Contract Compass v2.4 · by Omid Eghbali</p>`;
+      <p class="muted">Contract Compass v2.5 · by Omid Eghbali</p>`;
     sheet(h, root => {
       root.querySelector("[data-lang]").onchange = e => { setLang(e.target.value); settings(); };
       root.querySelector("[data-savediscs]").onclick = () => { db.disciplines = root.querySelector("[data-discs]").value.split("\n").map(x => x.trim()).filter(Boolean); save(); toast(u("tDiscSaved")); render(); };
