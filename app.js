@@ -75,6 +75,14 @@
     pFiles: ["Contract documents", "مدارک قرارداد"], prices: ["Price list", "فهرست‌بها"], item: ["Item", "ردیف"], matRate: ["Material rate", "فی مصالح"],
     invoices: ["Invoices", "فاکتورها"], invNo: ["Invoice no.", "شماره فاکتور"], supplier: ["Supplier", "تأمین‌کننده"], linked: ["Linked item", "کارت مرتبط"],
     noRows: ["No rows yet.", "هنوز ردیفی نیست."], files: ["Files", "فایل‌ها"],
+    // ---- v2.4 ----
+    syConn: ["🔗 Connect to the agent folder", "🔗 وصل کردن به پوشه‌ی ایجنت"], syOff: ["Disconnect", "قطع اتصال"], syAgain: ["🔗 Tap to continue the agent sync", "🔗 برای ادامه‌ی همگام‌سازی با ایجنت بزن"],
+    syNote: ["On a computer (Chrome or Edge): choose the folder ContractAgents\\inputs\\compass once. After that every change is written there by itself. The agent sends what it reads to its AI service, so use only data you may share.", "روی کامپیوتر (Chrome یا Edge): یک بار پوشه‌ی ContractAgents\\inputs\\compass را انتخاب کن. بعد از آن هر تغییر خودش آنجا ذخیره می‌شود. ایجنت این داده را برای هوش مصنوعی می‌فرستد؛ فقط داده‌ی مجاز بگذار."],
+    syOn: ["Connected to folder “{0}” · last sync: {1}", "وصل به پوشه‌ی «{0}» · آخرین همگام‌سازی: {1}"], syNo: ["Works only in Chrome or Edge on a computer. On a phone use the export button above.", "فقط در Chrome یا Edge روی کامپیوتر کار می‌کند. روی گوشی از دکمه‌ی خروجی بالا استفاده کن."],
+    syFail: ["Agent sync failed – connect the folder again", "همگام‌سازی نشد – پوشه را دوباره وصل کن"], syDone: ["Connected. The agent file was written.", "وصل شد. فایل ایجنت نوشته شد."],
+    matBad: ["Check data: installed more than issued", "داده را چک کن: نصب بیشتر از تحویل"],
+    agBtn: ["🤖 Export for AI agent", "🤖 خروجی برای ایجنت"], agNote: ["Light file without attachments, with the stage names and control totals inside. It is for reading by an AI agent and cannot be restored. Keep a normal backup too.", "فایل سبک بدون پیوست‌ها، با نام مرحله‌ها و جمع‌های کنترلی داخلش. فقط برای خواندن ایجنت است و قابل بازگردانی نیست. پشتیبان معمولی را هم بگیر."],
+    agMade: ["Agent file is ready", "فایل ایجنت آماده شد"], agNoRestore: ["This is an agent file, not a backup. Nothing was changed.", "این فایل ایجنت است، نه پشتیبان. چیزی عوض نشد."],
     // ---- v2.3 ----
     mgmt: ["Management report", "گزارش مدیریتی"], mgmtAll: ["Management report – whole project", "گزارش مدیریتی – کل پروژه"], xl: ["⬇ Excel", "⬇ اکسل"], xlSub: ["Excel: this section", "اکسل: همین بخش"], xlAll: ["⬇ Excel – whole project", "⬇ اکسل – کل پروژه"],
     remain: ["Remaining", "مانده"], approvedN: ["Approved", "تأییدشده"], doneN: ["Completed", "تمام‌شده"], overdue: ["Overdue", "معطل"], withWho: ["With", "دست"], withNow: ["With whom now?", "الان دست کیست؟"], byStageDef: ["By stage: {0}", "طبق مرحله: {0}"],
@@ -131,7 +139,7 @@
     try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.cards) { d.mat = d.mat || []; d.project = d.project || newProject(); return d; } } catch (e) {}
     return { cards: [], seq: 1, mat: [], project: newProject() };
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast(u("tNoSave")); } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast(u("tNoSave")); } if (typeof SY !== "undefined") SY.later(); }
   function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
   const track = id => C.tracks.find(t => t.id === id);
   const discs = () => db.disciplines || (L === "fa" ? C.disciplinesFa : C.disciplines) || [];
@@ -179,8 +187,8 @@
     const rec = cardsOf("mos").filter(c => c.mat === m.id).reduce((a, c) => a + num(c.qty), 0) + num(m.recX);
     const inst = cardsOf("smaj").filter(c => c.mat === m.id && c.kind === "final" && !c.closed).reduce((a, c) => a + num(c.qty), 0) + num(m.instX);
     const iss = num(m.issued), ret = num(m.ret), net = iss - ret, waste = net - inst;
-    const wp = inst ? 100 * waste / inst : 0, ok = wp <= num(m.allow);
-    return { rec, inst, iss, ret, stock: rec - iss + ret, waste, wp, ok };
+    const wp = inst ? 100 * waste / inst : 0, bad = inst > net, ok = !bad && wp <= num(m.allow);
+    return { rec, inst, iss, ret, stock: rec - iss + ret, waste, wp, ok, bad };
   }
   // QC of the executed work: own value, otherwise the value of the linked site work report
   const wqcOf = c => c.wqc || (c.linkedFrom && (byId(c.linkedFrom) || {}).wqc) || "";
@@ -276,7 +284,7 @@
     let h = `<div class="card"><h3>${u("matTitle")}</h3><div class="muted">${u("matSub")}</div></div>`;
     if (!db.mat.length) return h + `<div class="empty">${u("noMat")}</div>`;
     return h + db.mat.map(m => { const r = matCalc(m);
-      return `<div class="card" data-mat="${m.id}"><div class="row"><b class="sp">${esc(m.name)} <span class="muted">(${esc(m.unit || "")})</span></b>${r.inst ? `<span class="badge ${r.ok ? "" : "red"}">${r.ok ? u("ok") : u("notOk")}</span>` : ""}</div>
+      return `<div class="card" data-mat="${m.id}"><div class="row"><b class="sp">${esc(m.name)} <span class="muted">(${esc(m.unit || "")})</span></b>${r.inst ? `<span class="badge ${r.ok ? "" : "red"}">${r.bad ? u("matBad") : r.ok ? u("ok") : u("notOk")}</span>` : ""}</div>
         <div class="amts"><label>${u("received")}</label><input value="${money(r.rec)}" disabled>
         <label>${u("issued")}</label><input inputmode="decimal" data-mf="issued" value="${esc(m.issued || "")}">
         <label>${u("returnedQ")}</label><input inputmode="decimal" data-mf="ret" value="${esc(m.ret || "")}">
@@ -289,7 +297,7 @@
     const r = matCalc(m), FA = L === "fa";
     return (FA ? `صورت‌مجلس بالانس متریال – ${m.name} (${m.unit || ""})\n` : `Material balance record – ${m.name} (${m.unit || ""})\n`) +
       [[u("received"), r.rec], [u("issued"), r.iss], [u("returnedQ"), r.ret], [u("installed"), r.inst], [u("stock"), r.stock], [u("waste"), r.waste]].map(([k, v]) => `${k}: ${money(v)}`).join("\n") +
-      `\n${u("waste")} %: ${r.inst ? r.wp.toFixed(1) : "–"}% · ${u("allowW")}: ${m.allow || 0}% → ${r.ok ? u("ok") : u("notOk")}\n${u("date")}: ${today()}`;
+      `\n${u("waste")} %: ${r.inst ? r.wp.toFixed(1) : "–"}% · ${u("allowW")}: ${m.allow || 0}% → ${r.bad ? u("matBad") : r.ok ? u("ok") : u("notOk")}\n${u("date")}: ${today()}`;
   }
   function bindMat() {
     document.querySelectorAll("[data-mat]").forEach(el => { const m = db.mat.find(x => x.id === el.dataset.mat);
@@ -541,6 +549,44 @@
     const t = track(tid), R = onlyFiltered ? filtered(tid) : rowsOf(tid), m = shName(u("mgmt"), used), d = sec(t, R, shName(tr(t.name), used), 0);
     return [secReport(d, m, onlyFiltered ? selText(tid) : u("xlEvery")), detSheet(d, 0)];
   }
+  // ---------- v2.4: read-only export for an AI agent (self-describing: stage names, fields, control totals) ----------
+  function agentData() {
+    const en = o => (o && o.en) || "", rows = db.cards.map(rowOf), clone = x => JSON.parse(JSON.stringify(x));
+    const pick = f => ({ name: f.name, type: f.type, size: f.size, date: f.date, stage: f.stage, item: f.item });
+    const cards = rows.map(r => { const o = clone(r.c); if (o.files) o.files = o.files.map(pick);
+      o.calc = { stageName: en(r.s.st.name), owner: r.who, days: r.open ? r.s.age : 0, overdue: r.red, status: r.closed ? "removed" : r.done ? "done" : r.ret ? "returned" : "open", approved: r.ok, qc: r.qc, missingDocs: r.open ? r.s.list.filter((_, k) => !r.s.ticks[k]).map(en) : [], amount: r.amt }; return o; });
+    const totals = {}; C.tracks.forEach(t => { const R = rows.filter(r => r.c.track === t.id), m = sums(R), o = { total: m.total, open: m.open, approved: m.ok, done: m.done, returned: m.ret, overdue: m.red, removed: m.closed, withNow: {} };
+      WHO.forEach((k, i) => { if (m.who[i]) o.withNow[k] = m.who[i]; }); if (t.workQC) o.qc = { approved: m.qc.ok, notInspected: m.qc.none, rejected: m.qc.no }; const live = R.filter(r => !r.closed).map(r => r.c), sum = f => Math.round(live.reduce((a, c) => a + f(c), 0) * 100) / 100;
+      if (t.ipc) o.amounts = { claimed: sum(c => num(c.claimed)), certified: sum(certOf), paid: sum(c => num(c.paid)) }; else if (t.amounts) o.amounts = { claimed: sum(c => num(c.claimed)), approved: sum(c => num(c.approved)) };
+      else if (t.smaj) o.amounts = { finalRecords: sum(c => c.kind === "final" ? smajAmt(c) : 0) }; else if (t.estimate) o.amounts = { estimates: sum(estTotal) };
+      totals[t.id] = o; });
+    const p = clone(db.project); p.files = (p.files || []).map(pick);
+    return { format: "contract-compass-agent", formatVersion: 1, app: "2.4", exported: today(), overdueAfterDays: C.staleDays, defaultAdjustK: C.adjustK, disciplines: discs(),
+      legend: { owners: C.owners, tracks: C.tracks.map(t => ({ id: t.id, name: en(t.name), nameFa: t.name.fa, approvedFromStage: t.okFrom, qcAfterExecution: !!t.workQC, stages: t.stages.map(x => ({ id: x.id, name: en(x.name), owner: x.owner, documents: (x.checklist || []).map(en) })) })),
+        fields: { calc: "values worked out by the app on the export date; check them against the raw fields", with: "who has the item now, set by hand (overrides the stage owner)", wqc: "QC after execution: ok / no / empty = not inspected; a measurement record inherits it from linkedFrom", wqcRef: "QC report number", wo: "linked work order (card id)", linkedFrom: "site report or item this one was made from (card id)", parent: "final measurement record that contains this temporary one", kind: "temp / final", floorK: "floor coefficient, empty = 1", mat: "material id in materials", closed: "removed or merged (type, reason, into)", rows: "subcontract estimate lines: d description, u unit, q quantity, r rate", checks: "ticked documents per stage, same order as legend documents" } },
+      totals, project: p, materials: db.mat.map(m => ({ ...m, calc: matCalc(m) })), cards };
+  }
+  async function agentExport() {
+    try {
+      const nm = "compass-agent_" + ((db.project.name || "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "project") + "_" + today() + ".json";
+      const file = new File([JSON.stringify(agentData(), null, 1)], nm, { type: "application/json" });
+      if (window.matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = nm; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast(u("agMade"));
+    } catch (e) { toast(u("xlFail")); }
+  }
+  // automatic sync on a computer: writes compass-agent_auto.json into a folder the user picked once
+  const SY = {
+    h: null, state: "off", last: "", tm: 0, ok: "showDirectoryPicker" in window,
+    db() { return new Promise((ok, no) => { const r = indexedDB.open("cc_sync", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+    async kv(v) { const d = await this.db(); return new Promise((ok, no) => { const t = d.transaction("k", v === undefined ? "readonly" : "readwrite"), st = t.objectStore("k"), q = v === undefined ? st.get("dir") : v === null ? st.delete("dir") : st.put(v, "dir"); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = () => { d.close(); no(t.error); }; }); },
+    bar() { let b = $("#syBar"); if (this.state !== "ask") { if (b) b.remove(); return; } if (b) return; b = document.createElement("button"); b.id = "syBar"; b.className = "btn small"; b.style.cssText = "display:block;margin:10px auto 0"; b.textContent = u("syAgain"); b.onclick = async () => { if (await this.h.requestPermission({ mode: "readwrite" }) === "granted") { this.state = "on"; this.bar(); this.write(); } }; $("#main").before(b); },
+    async start() { if (!this.ok) return; try { this.h = await this.kv(); if (!this.h) return; this.state = await this.h.queryPermission({ mode: "readwrite" }) === "granted" ? "on" : "ask"; this.bar(); if (this.state === "on") this.write(); } catch (e) { this.state = "off"; } },
+    later() { if (this.state !== "on") return; clearTimeout(this.tm); this.tm = setTimeout(() => this.write(), 3000); },
+    async write() { if (this.state !== "on" || !db.cards.length) return true; try { const f = await this.h.getFileHandle("compass-agent_auto.json", { create: true }), w = await f.createWritable(); await w.write(JSON.stringify(agentData(), null, 1)); await w.close(); this.last = new Date().toTimeString().slice(0, 5); return true; } catch (e) { this.state = "ask"; this.bar(); toast(u("syFail")); return false; } },
+    async pick() { try { const h = await window.showDirectoryPicker({ id: "compass-agent", mode: "readwrite" }); await this.kv(h); this.h = h; this.state = "on"; this.bar(); if (await this.write()) toast(u("syDone")); settings(); } catch (e) { if (!e || e.name !== "AbortError") toast(u("syFail")); } },
+    async off() { await this.kv(null); this.h = null; this.state = "off"; this.bar(); settings(); },
+    html() { return !this.ok ? `<p class="muted">${u("syNo")}</p>` : this.state === "off" ? `<div class="row"><button class="btn sec" data-syc>${u("syConn")}</button></div><p class="muted">${u("syNote")}</p>` : `<div class="row"><span class="sp muted">${u("syOn", esc(this.h.name), this.last || "–")}</span><button class="btn small sec" data-syx>${u("syOff")}</button></div>`; }
+  };
   async function makeExcel(tid, onlyFiltered) {
     try {
       const blob = await window.CC_XLSX.build(excelSheets(tid, onlyFiltered)), t = track(tid);
@@ -785,11 +831,13 @@
     const h = `<div class="row"><h3 class="sp" style="margin:0">${u("settings")}</h3><button class="btn small sec" data-close>${u("close")}</button></div>
       <p class="muted">${u("dataNote")}</p>
       <div class="row"><button class="btn" data-exp>${u("dl")}</button><label class="btn sec" style="margin:0">${u("restore")}<input type="file" accept=".json" data-imp style="display:none"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn sec" data-agent>${u("agBtn")}</button></div><p class="muted">${u("agNote")}</p>
+      ${SY.html()}
       <label style="display:block;margin-top:14px">${u("language")}</label><select data-lang><option value="en" ${L === "en" ? "selected" : ""}>English</option><option value="fa" ${L === "fa" ? "selected" : ""}>فارسی</option></select>
       <label style="display:block;margin-top:14px">${u("discLines")}</label><textarea rows="5" data-discs>${esc(discs().join("\n"))}</textarea>
       <button class="btn small" data-savediscs>${u("saveDisc")}</button>
       <p class="muted" style="margin-top:14px">${u("cfgNote")}</p>
-      <p class="muted">Contract Compass v2.3 · by Omid Eghbali</p>`;
+      <p class="muted">Contract Compass v2.4 · by Omid Eghbali</p>`;
     sheet(h, root => {
       root.querySelector("[data-lang]").onchange = e => { setLang(e.target.value); settings(); };
       root.querySelector("[data-savediscs]").onclick = () => { db.disciplines = root.querySelector("[data-discs]").value.split("\n").map(x => x.trim()).filter(Boolean); save(); toast(u("tDiscSaved")); render(); };
@@ -799,9 +847,11 @@
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
         a.download = "contract-compass-backup-" + today() + ".json"; a.click();
       };
+      root.querySelector("[data-agent]").onclick = agentExport;
+      const yc = root.querySelector("[data-syc]"), yx = root.querySelector("[data-syx]"); if (yc) yc.onclick = () => SY.pick(); if (yx) yx.onclick = () => SY.off();
       root.querySelector("[data-imp]").onchange = e => {
         const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-        r.onload = async () => { try { const d = JSON.parse(r.result); if (!d.cards) throw 0; d.mat = d.mat || []; d.project = d.project || newProject(); const fd = d.fileData || {}; delete d.fileData;
+        r.onload = async () => { try { const d = JSON.parse(r.result); if (d.format === "contract-compass-agent") { toast(u("agNoRestore")); return; } if (!d.cards) throw 0; d.mat = d.mat || []; d.project = d.project || newProject(); const fd = d.fileData || {}; delete d.fileData;
           for (const k in fd) { const blob = await (await fetch(fd[k])).blob(); await FS.put(k, blob); } db = d; save(); closeSheet(); render(); toast(u("tRestored")); } catch (x) { toast(u("tBadBackup")); } };
         r.readAsText(f);
       };
@@ -834,4 +884,5 @@
   applyLang();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   render();
+  SY.start();
 })();
