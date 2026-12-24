@@ -1,38 +1,29 @@
 # Contract Compass
 
-A simple roadmap app for **contract administrators** on construction projects.
+*From site work to payment.*
 
-Every item (a site work report, a delivered material, a new rate, a payment application) has a **stage**, a **checklist of documents**, a clear **next step** and a **"Send to AI"** button that shares the item details and its files with Claude or ChatGPT.
+A simple app for contract administrators on construction projects. Every item (a site work report, a delivered material, a new rate, a payment application) has a stage, a checklist, a clear next step and the person it is waiting for.
 
-Built from real contract-administration work on a large seawater desalination project (main contractor side).
+**Open it:** https://omid021eghbali.github.io/contract-compass/ (English and Persian, free, works offline)
 
-## Tracks
+## What it does
 
-| Track | Stages |
-|---|---|
-| Site work reports | With site engineer → Signed → Measurement record prepared → In payment application |
-| Materials on site | Delivered → Delivery documents → QC inspection → Claim prepared → In payment application |
-| New rates / variations | In preparation → Submitted (↩ returned with comments) → Approved on site → Awaiting notification → Notified by client |
-| Payment applications | In preparation → Supporting documents → Consultant → Project manager → Client → Paid |
+- **Tenders:** from the invitation to the result, with deadline warnings. A won tender moves its quantities to the project.
+- **Work orders, site work reports, measurement records, materials on site, new rates / variations, payment applications, subcontract estimates:** each with its own stages.
+- **Quantities:** contract, executed, claimed and *not claimed yet*, for every discipline. 19 ready-made disciplines (electrical, mechanical, civil, roads, water, oil and gas, instrumentation ...) and your own.
+- **Not claimed yet:** one page with the work that is done but not in a payment application.
+- **Price analysis:** labour, equipment, material and transport, with quantity build-up, price adjustment per invoice period and a check of the subcontractor's price.
+- **Reports:** whole project or one discipline, as a one-page PDF or Excel.
+- **Paste from Excel** into every working table.
+- **Contract words:** FIDIC, NEC4, YSE 1998 (Finland), AB 04 / ABT 06 (Sweden), AIA (USA), CCDC 2 (Canada), Iran, or your own words. The app changes words only; it does not give legal advice.
 
-## Features
+## Your data
 
-- "Ball in court" on every item: us, site engineer, consultant, project manager or client
-- Warnings for items waiting too long in one stage
-- A site work report with work outside the drawings creates a variation item automatically
-- New-rate summary by discipline and stage
-- Claimed / consultant / project manager / client / paid amounts, with the reduction to re-claim
-- Attach PDFs, photos and Excel files to any checklist item
-- Works offline, installs on iPhone and Android ("Add to Home Screen")
-- Data stays on your own device; backup and restore from Settings
+Everything stays on your own device. Make a backup regularly in Settings.
 
-## Customise
+## Files
 
-All tracks, stages, checklists and AI prompts are in [`config.js`](config.js). Edit them to match your contract.
+`config.js` stages and checklists · `contracts.js` contract words and disciplines · `tables.js` working tables and calculations · `app.js` the app · `xlsx.js` Excel writer
 
-## Use it
-
-https://omid021eghbali.github.io/contract-compass/
-
----
-Made by [Omid Eghbali](https://www.linkedin.com/in/eghbali-omid/) · Tampere, Finland
+Made by Omid Eghbali · Tampere, Finland
+Font: Vazirmatn (SIL Open Font License)

@@ -66,6 +66,7 @@ label{font-size:13px;color:var(--m)}
 #print{display:none}
 @media print{@page{size:A4;margin:12mm}body{background:#fff}body>*{display:none!important}body>#print{display:block!important;border:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print .two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#print .two>div:empty{display:none}#print .two>div:only-child,#print .two>div:empty+div{grid-column:1/-1}#print h2{break-after:avoid}#print tr,#print li,#print .b4{break-inside:avoid}}
 .qt td.op{color:var(--at);font-weight:700}.qt .muted{font-size:12px}.qt td{vertical-align:top}.oth summary{grid-template-columns:1fr auto}.oth{padding-block:0}.oth summary>.fn:first-child{grid-column:1}
+.pxw{position:sticky;inset-inline-start:0;width:min(560px,calc(100vw - 84px));text-align:start}.pxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px;text-align:start;margin:6px 0;max-width:620px}.pxg input,.pxg select{width:100%;margin:2px 0 8px!important;padding:8px!important}.lt{flex-wrap:nowrap}.lt select,.lt input{flex:1;min-width:0;padding:8px 6px;font-size:14px}.lt a{color:var(--r);width:32px;height:44px;display:grid;place-items:center;cursor:pointer}
 /* card steps */
 .steps{display:flex;gap:3px;margin:14px 0 8px}.steps span{flex:1 1 0;min-width:0;height:6px;border-radius:3px;background:var(--b)}.steps span.done{background:var(--ok)}.steps span.cur{background:var(--a)}
 .stg{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;margin-bottom:10px}
@@ -121,10 +122,10 @@ table.mg td[data-jf]{cursor:pointer}table.mg td[data-jf]:hover{background:var(--
 <main id="main"></main>
 <nav id="bar" aria-label="Main"></nav>
 <button class="fab" id="fab" aria-label="+">+</button>
-<script src="config.js"></script>
-<script src="xlsx.js"></script>
-<script src="tables.js"></script>
-<script src="contracts.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=31"></script>
+<script src="xlsx.js?v=31"></script>
+<script src="tables.js?v=31"></script>
+<script src="contracts.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>
