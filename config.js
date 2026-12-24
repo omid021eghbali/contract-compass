@@ -14,6 +14,23 @@ window.CC_CONFIG = {
   tracks: [
     // ------------------------------------------------------------------
     {
+      id: "tnd",
+      okFrom: "result",
+      name: { fa: "مناقصه", en: "Tenders" },
+      hint: { fa: "دعوت‌نامه ← تصمیم ← اسناد ← قیمت ← ارسال ← مذاکره ← نتیجه", en: "Invitation → decision → documents → price → submission → negotiation → result" },
+      canRemove: true, estimate: true, tender: true,
+      stages: [
+        { id: "invited", owner: "us", name: { fa: "دعوت‌نامه رسید", en: "Invitation received" }, next: { fa: "دعوت‌نامه را بخوان و مهلت ارسال را وارد کن.", en: "Read the invitation and enter the deadline." }, checklist: [{ fa: "اسناد مناقصه دریافت شد", en: "Tender documents received" }, { fa: "مهلت و محل ارسال", en: "Deadline and place of submission" }, { fa: "نوع قرارداد", en: "Contract form" }, { fa: "ضمانت‌نامه لازم است؟", en: "Bid security needed?" }] },
+        { id: "decide", owner: "pm", name: { fa: "شرکت کنیم یا نه؟", en: "Take part or not?" }, next: { fa: "تصمیم را بگیر: شرکت می‌کنیم یا نه.", en: "Get the decision: take part or decline." }, checklist: [{ fa: "کار به ما می‌خورد", en: "Scope fits us" }, { fa: "نیرو و زمان داریم", en: "Capacity and time" }, { fa: "ریسک‌های اصلی قرارداد", en: "Main contract risks" }] },
+        { id: "docs", owner: "us", name: { fa: "اسناد و سؤال‌ها", en: "Documents and questions" }, next: { fa: "اسناد را بررسی کن، سایت را ببین و سؤال‌ها را به‌موقع بفرست.", en: "Study the documents, visit the site and send the questions in time." }, checklist: [{ fa: "همه‌ی نقشه‌ها و مشخصات", en: "All drawings and specifications" }, { fa: "بازدید از سایت", en: "Site visit" }, { fa: "سؤال‌ها ارسال شد", en: "Questions sent" }, { fa: "جواب‌ها و الحاقیه‌ها رسید", en: "Answers and addenda received" }] },
+        { id: "price", owner: "us", name: { fa: "متره و قیمت", en: "Take-off and price" }, next: { fa: "مقدارها و قیمت‌ها را کامل کن و بده چک کنند.", en: "Finish the quantities and rates, then have them checked." }, checklist: [{ fa: "مقدارها چک شد", en: "Quantities checked" }, { fa: "قیمت پیمانکار جزء و تأمین‌کننده", en: "Subcontractor and supplier prices" }, { fa: "هزینه‌ی تجهیز و بالاسری", en: "Site overheads" }, { fa: "ریسک، بالاسری و سود", en: "Risk, overhead and profit" }, { fa: "نفر دوم قیمت را چک کرد", en: "Second person checked the price" }] },
+        { id: "sent", owner: "client", name: { fa: "ارسال شد", en: "Submitted" }, next: { fa: "بازگشایی پیشنهادها را پیگیری کن.", en: "Follow up the opening of the tenders." }, checklist: [{ fa: "فرم پیشنهاد امضا شد", en: "Tender form signed" }, { fa: "جدول قیمت", en: "Price schedule" }, { fa: "ضمانت‌نامه", en: "Bid security" }, { fa: "مدارک شرکت", en: "Company documents" }, { fa: "رسید ارسال به‌موقع", en: "Proof of submission in time" }] },
+        { id: "nego", owner: "client", name: { fa: "توضیح و مذاکره", en: "Clarification and negotiation" }, next: { fa: "به سؤال‌ها جواب بده و هر توافقی را بنویس.", en: "Answer the questions and write down every agreed change." }, checklist: [{ fa: "جواب‌های کتبی", en: "Written answers" }, { fa: "تغییرهای توافق‌شده در قیمت", en: "Agreed changes in the price" }] },
+        { id: "result", owner: "done", name: { fa: "نتیجه", en: "Result" }, next: { fa: "تمام. اگر برنده شدیم، مقدارها را به پروژه ببر.", en: "Done. If won, move the quantities to the project." }, checklist: [{ fa: "نامه‌ی نتیجه", en: "Result letter" }] }
+      ]
+    },
+    // ------------------------------------------------------------------
+    {
       id: "wo",
       okFrom: "measured", // from this stage on, an item counts as "approved" in the management report
       icon: "📋",
@@ -110,6 +127,7 @@ window.CC_CONFIG = {
       icon: "📦",
       name: { fa: "ورود کالا / مصالح پای کار", en: "Materials on site" },
       hint: { fa: "کالا رسید ← زود ادعایش کن", en: "Item delivered → claim it early" },
+      disciplineField: true, canRemove: false,
       matQty: true, // material + quantity → feeds the material balance
       stages: [
         { id: "delivered", owner: "us", name: { fa: "رسید به سایت", en: "Delivered" },
@@ -162,7 +180,7 @@ window.CC_CONFIG = {
           prompt: { fa: "برای قیمت جدید «{title}» کمک کن آنالیز قیمت را آماده کنم. فاکتورها و مقادیر را می‌دهم.",
                     en: "Help me prepare the rate analysis for the new item \"{title}\". I will provide the supplier invoices and quantities." } },
         { id: "submitted", owner: "consultant", canReturn: true, name: { fa: "ارسال‌شده", en: "Submitted" },
-          next: { fa: "پاسخ مشاور را پیگیری کن. اگر با نظر برگشت، «Returned» را بزن.", en: "Follow up the consultant. If it comes back with comments, press “Returned”." },
+          next: { fa: "پاسخ مشاور را پیگیری کن. اگر با نظر برگشت، «برگشت با نظر» را بزن.", en: "Follow up the consultant. If it comes back with comments, press “Returned”." },
           checklist: [
             { fa: "نامه‌ی پوشش", en: "Cover letter" },
             { fa: "شماره و تاریخ ارسال", en: "Transmittal number and date" } ],

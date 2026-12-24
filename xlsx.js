@@ -5,8 +5,8 @@
   const X = s => String(s ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const col = n => { let s = ""; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
   // ---- styles: [font, fill, border, number format, alignment] ----
-  const fonts = [`<sz val="10"/><color rgb="FF1A1A1A"/>`, `<b/><sz val="16"/><color rgb="FF085041"/>`, `<sz val="10"/><color rgb="FF5E5E5E"/>`, `<b/><sz val="10"/><color rgb="FFFFFFFF"/>`, `<b/><sz val="10"/><color rgb="FF1A1A1A"/>`, `<b/><sz val="12"/><color rgb="FF085041"/>`, `<b/><sz val="10"/><color rgb="FFA32D2D"/>`];
-  const fills = [null, null, "FF085041", "FFE1F5EE", "FFFCEBEB", "FFFAEEDA"];
+  const fonts = [`<sz val="10"/><color rgb="FF1A1A1A"/>`, `<b/><sz val="16"/><color rgb="FF173F5F"/>`, `<sz val="10"/><color rgb="FF5E5E5E"/>`, `<b/><sz val="10"/><color rgb="FFFFFFFF"/>`, `<b/><sz val="10"/><color rgb="FF1A1A1A"/>`, `<b/><sz val="12"/><color rgb="FF173F5F"/>`, `<b/><sz val="10"/><color rgb="FFA61B1B"/>`];
+  const fills = [null, null, "FF173F5F", "FFE6EFF6", "FFFCEBEB", "FFFAEEDA"];
   const fmts = { 164: "yyyy-mm-dd", 165: "#,##0.00" };
   const S = {
     base: [0, 0, 1, 0, ""], title: [1, 0, 0, 0, ""], sub: [2, 0, 0, 0, ""], h2: [5, 0, 0, 0, ""],
@@ -18,7 +18,7 @@
   const styles = rtl => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2">${Object.keys(fmts).map(k => `<numFmt numFmtId="${k}" formatCode="${fmts[k]}"/>`).join("")}</numFmts>` +
     `<fonts count="${fonts.length}">${fonts.map(f => `<font>${f}<name val="Arial"/><family val="2"/></font>`).join("")}</fonts>` +
     `<fills count="${fills.length}">${fills.map((f, i) => `<fill>${i === 0 ? `<patternFill patternType="none"/>` : i === 1 ? `<patternFill patternType="gray125"/>` : `<patternFill patternType="solid"><fgColor rgb="${f}"/><bgColor indexed="64"/></patternFill>`}</fill>`).join("")}</fills>` +
-    `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${["left", "right", "top", "bottom"].map(b => `<${b} style="thin"><color rgb="FFD5DAD7"/></${b}>`).join("")}<diagonal/></border></borders>` +
+    `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${["left", "right", "top", "bottom"].map(b => `<${b} style="thin"><color rgb="FFD3DBE2"/></${b}>`).join("")}<diagonal/></border></borders>` +
     `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${names.length}">` +
     names.map(n => { const [f, l, b, m] = S[n], a = [S[n][4], rtl ? `readingOrder="2"` : ""].filter(Boolean).join(" "); return `<xf numFmtId="${m}" fontId="${f}" fillId="${l}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${a ? ` applyAlignment="1"><alignment ${a}/></xf>` : "/>"}`; }).join("") +
     `</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
