@@ -18,7 +18,7 @@
     pos: ["still in the store, or a report is missing", "در انبار مانده یا گزارش کم است"], neg: ["used more than bought", "مصرف بیشتر از خرید"], negOk: ["negative here, but the same item is fine in total", "اینجا منفی است، ولی جمع همین کالا درست است"],
     wait: ["accepted quantity not entered", "مقدار قبول‌شده وارد نشده"], why: ["reason for the refused part missing", "دلیل مقدار ردشده را بنویس"], more: ["accepted more than printed", "قبول‌شده بیشتر از چاپ‌شده"], who: ["who pays for the refused part?", "هزینه مقدار ردشده با کیست؟"],
     tagRep: ["installed without a report number: not billable yet", "نصب شده ولی شماره گزارش ندارد: هنوز قابل ادعا نیست"], tagDup: ["tag entered twice", "تگ تکراری"], papers: ["papers missing: {0}", "مدارک ناقص: {0}"], risk: ["paid by us, not approved by the client", "ما پرداخت کرده‌ایم، کارفرما تأیید نکرده"],
-    dbl: ["double deduction: quantity reduced AND cost charged", "کسر دوباره: هم مقدار کم شده هم هزینه گرفته شده"], tpl: ["step percentages not set, or not 100%", "درصد مرحله‌ها تنظیم نشده یا ۱۰۰٪ نیست"], order: ["a later step is reported before an earlier one", "مرحله بعدی زودتر از قبلی گزارش شده"]
+    dbl: ["double deduction: quantity reduced AND cost charged", "کسر دوباره: هم مقدار کم شده هم هزینه گرفته شده"], tpl: ["step percentages not set, or not 100%", "درصد مرحله‌ها تنظیم نشده یا ۱۰۰٪ نیست"], bbDim: ["diameter, length or number missing", "قطر، طول یا تعداد ندارد"], order: ["a later step is reported before an earlier one", "مرحله بعدی زودتر از قبلی گزارش شده"]
   };
   const T = [];
   // ---- 1 joint history ----
@@ -128,6 +128,26 @@
     title: r => `${r.no || "–"} · ${r.desc || ""}`, meta: r => [r.disc, r.area, num(r.lab) + num(r.mat) ? (num(r.lab) + num(r.mat)).toLocaleString("en-US") : ""], groups: ["disc", "by", "area"],
     calc(rows) { const out = rows.map(r => { const w = []; if (r.redq && r.chg) w.push("dbl"); return { w, ok: !!r.done, v: r2(num(r.lab) + num(r.mat)) }; }), s = f => r2(rows.reduce((a, r) => a + f(r), 0)); return { rows: out, kpi: [[["Open", "باز"], rows.filter(r => !r.done).length, 1], [["Closed", "بسته"], rows.filter(r => r.done).length], [["Labour", "نیرو"], s(r => num(r.lab)), 0, 1], [["Material", "مصالح"], s(r => num(r.mat)), 0, 1], [["Total cost", "جمع هزینه"], s(r => num(r.lab) + num(r.mat)), 0, 1]] }; }
   });
+  // ---- 11 rebar shop list (bar bending schedule) ----
+  const barKg = r => r2(num(r.dia) * num(r.dia) / 162 * num(r.l) * (has(r.n) ? num(r.n) : 1));
+  T.push({
+    id: "bbs", icon: "bar", name: ["Rebar shop list (bar bending schedule)", "شاپ میلگرد"], hint: ["For the site and for less waste. Approved rows go to the bar list of the measurement record.", "برای اجرا و کم کردن پرت. ردیف‌های تأییدشده به لیستوفر صورت‌مجلس می‌روند."], unit: ["kg", "کیلوگرم"],
+    cols: [c("loc", "Location", "محل", "t", { req: 1 }), c("mark", "Bar mark", "شماره‌ی میلگرد"), c("dia", "Diameter (mm)", "قطر (میلی‌متر)", "n", { req: 1 }), c("shape", "Shape / bend", "شکل / خم"), c("l", "Final length with overlap and bends (m)", "طول نهایی با همپوشانی و خم (متر)", "n", { req: 1 }), c("n", "Number", "تعداد", "n", { req: 1 }),
+      c("dwg", "Drawing no.", "شماره نقشه"), c("st", "Status", "وضعیت", "s", { o: [["draft", ["Draft", "پیش‌نویس"]], ["ok", ["Approved", "تأییدشده"]]] }), c("rem", "Remark", "توضیح")],
+    title: r => `${r.loc || "–"} · ${r.mark || (r.dia ? "Ø" + r.dia : "–")}`, meta: r => [r.dia ? "Ø" + r.dia : "", r.l ? r.l + " m" : "", r.n ? "× " + r.n : "", r.shape], groups: ["dia", "loc"],
+    calc(rows) { const out = rows.map(r => { const w = []; if (!num(r.dia) || !num(r.l) || !num(r.n)) w.push("bbDim"); return { w, ok: r.st === "ok" && !w.length, v: w.length ? 0 : barKg(r) }; }), s = f => r2(rows.reduce((a, r, i) => a + (f(r) ? out[i].v : 0), 0));
+      return { rows: out, kpi: [[["Total kg", "جمع کیلوگرم"], s(() => 1)], [["Approved kg", "کیلوگرم تأییدشده"], s(r => r.st === "ok")], [["In the bar list, kg", "در لیستوفر، کیلوگرم"], s(r => r.sent)], [["Not approved yet", "هنوز تأیید نشده"], rows.filter(r => r.st !== "ok").length, 1]] }; }
+  });
+  // cutting plan: pieces of one diameter from bars of a fixed length. Two ways are tried, the one with fewer bars is kept. Lengths in cm.
+  function cutPlan(rows, stock, keep) { const S = Math.round(stock * 100), K = Math.round(keep * 100), by = new Map(), long = []; if (!(S > 0)) return null;
+    rows.forEach(r => { const d = num(r.dia), l = Math.ceil(num(r.l) * 100 - 1e-6), n = Math.round(num(r.n)); if (!d || !l || !n) return; if (l > S) { long.push(r); return; } const m = by.get(d) || new Map(); m.set(l, (m.get(l) || 0) + n); by.set(d, m); });
+    const run = (m, best) => { const left = new Map(m), out = []; for (let g = 0; g < 4000; g++) { const ls = [...left].filter(x => x[1] > 0).sort((a, b) => b[0] - a[0]); if (!ls.length) break; let rest = S - ls[0][0]; const use = new Map([[ls[0][0], 1]]), av = ls.map(([l, n], i) => [l, i ? n : n - 1]);
+        if (best) { const from = new Array(rest + 1).fill(null); from[0] = []; let top = 0; for (const [l, n] of av) { if (l > rest) continue; const cnt = new Int32Array(rest + 1); for (let c = l; c <= rest; c++) if (!from[c] && from[c - l] && cnt[c - l] < n) { from[c] = [l, c - l]; cnt[c] = cnt[c - l] + 1; if (c > top) top = c; } } for (let c = top; c > 0;) { const [l, p] = from[c]; use.set(l, (use.get(l) || 0) + 1); c = p; } rest -= top; }
+        else for (const [l, n] of av) { const k = Math.min(n, Math.floor(rest / l)); if (k > 0) { use.set(l, (use.get(l) || 0) + k); rest -= k * l; } }
+        const t = Math.min(...[...use].map(([l, k]) => Math.floor(left.get(l) / k))); use.forEach((k, l) => left.set(l, left.get(l) - k * t)); out.push({ t, p: [...use].sort((a, b) => b[0] - a[0]).map(([l, k]) => [l / 100, k]), rest: rest / 100 }); } return out; };
+    const D = [...by].sort((a, b) => a[0] - b[0]).map(([dia, m]) => { const A = run(m, false), B = run(m, true), bars = x => x.reduce((a, y) => a + y.t, 0), P = bars(B) < bars(A) ? B : A, n = bars(P), kg = dia * dia / 162, off = P.filter(x => K && x.rest * 100 >= K - 1e-6), w = P.filter(x => !off.includes(x)).reduce((a, x) => a + x.t * x.rest, 0), o = off.reduce((a, x) => a + x.t * x.rest, 0);
+      return { dia, bars: n, kg: r2(n * stock * kg), net: r2([...m].reduce((a, [l, q]) => a + l * q / 100, 0) * kg), waste: r2(w * kg), pc: n ? r2(100 * w / (n * stock)) : 0, off: r2(o * kg), offs: off.map(x => [r2(x.rest), x.t]), P }; });
+    const sum = k => r2(D.reduce((a, x) => a + x[k], 0)); return { D, long, bars: sum("bars"), kg: sum("kg"), net: sum("net"), waste: sum("waste"), off: sum("off"), pc: sum("kg") ? r2(100 * sum("waste") / sum("kg")) : 0 }; }
   T.forEach(t => { if (t.id === "tags" || t.id === "subbuy") return; });
   // ---------- calculations of the cards ----------
   // factor of a period: (1 − k) + k × (current ÷ base)
@@ -141,7 +161,7 @@
     return { rows, months: r2((p.rows || []).reduce((a, r) => a + num(r.mo), 0)), base: base, net: tot, total: tot * F, F, miss }; }
   const EV = [["Work not suspended", "کار متوقف نبوده"], ["Take-off checked", "ریزمتره چک شد"], ["Approved as-built", "ازبیلت تأییدشده"], ["Latest issued drawing", "آخرین نقشه ابلاغی"], ["Related letters", "نامه‌های مرتبط"], ["Work order", "دستور کار"], ["Technical query (TQ)", "TQ"], ["Survey", "برداشت نقشه‌برداری"], ["Signed site work reports", "صورت‌جلسه‌های اجرایی امضاشده"], ["Laboratory results", "نتیجه آزمایشگاه"], ["QC forms", "فرم‌های QC"], ["Purchase instruction", "دستور خرید"], ["Waybill", "بارنامه"], ["Contract minutes", "صورت‌جلسه قراردادی"], ["Invoice approval", "تأیید فاکتور"], ["Provisional handover", "تحویل موقت"], ["Other problems solved", "مشکل دیگری نمانده"]];
   const LT = [["sent", ["Sent to the consultant", "ارسال به مشاور"]], ["ret", ["Returned with comments", "برگشت با نظر"]], ["signed", ["Signed copies", "نسخه‌های امضاشده"]], ["wait", ["Sent for the client's notice", "ارسال برای ابلاغ کارفرما"]], ["note", ["Client's notice", "ابلاغ کارفرما"]]];
-  window.CC_TABLES = { list: T, W, num, has, key, r2, ratio, takeoff, TK, buildUp, periods, EV, LT,
+  window.CC_TABLES = { cutPlan, barKg, list: T, W, num, has, key, r2, ratio, takeoff, TK, buildUp, periods, EV, LT,
     mats: ["Base plate (pcs)", "Channel (m)", "Angle (m)", "Anchor bolt (pcs)", "Conduit (m)", "Elbow (pcs)", "Gland (pcs)", "Flexible pipe (m)", "Tube (m)", "Valve (pcs)", "Connector (pcs)", "Clamp (pcs)", "Sunshade (pcs)"],
     templates: [{ n: "Pipe line (example)", s: [["Fit-up", 40], ["Welding", 50], ["Test and reinstatement", 10]] }, { n: "Panel (fill in)", s: [["Delivered", ""], ["Installed", ""], ["Connected", ""], ["Tested", ""], ["QC closed", ""]] }] };
 })();

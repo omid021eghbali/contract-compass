@@ -51,6 +51,25 @@ window.CC_CONFIG = {
     },
     // ------------------------------------------------------------------
     {
+      id: "prm",
+      okFrom: "ok", // from this stage on, an item counts as "approved" in the management report
+      icon: "✅",
+      name: { fa: "پرمیت‌ها (مجوز شروع مرحله)", en: "Permits / inspection requests" },
+      hint: { fa: "درخواست بازدید ← جواب ناظر ← شروع کار", en: "Inspection request → supervisor's answer → work starts" },
+      disciplineField: true, canRemove: true, permit: true,
+      stages: [
+        { id: "draft", owner: "us", name: { fa: "آماده‌ی درخواست", en: "Ready to request" },
+          next: { fa: "کنترل داخلی را انجام بده و درخواست بازدید را بفرست.", en: "Finish the internal check and send the inspection request." },
+          checklist: [ { fa: "کنترل داخلی انجام شد", en: "Internal check done" }, { fa: "مطابق آخرین نقشه", en: "According to the latest drawing" } ] },
+        { id: "asked", owner: "consultant", canReturn: true, name: { fa: "در انتظار جواب ناظر", en: "Waiting for the supervisor" },
+          next: { fa: "جواب ناظر را پیگیری کن. قبل از جواب، کار را شروع نکن.", en: "Follow up the supervisor. Do not start the work before the answer." },
+          checklist: [ { fa: "بازدید انجام شد", en: "Inspection done" }, { fa: "پرمیت امضاشده پیوست شد", en: "Signed permit attached" } ] },
+        { id: "ok", owner: "done", name: { fa: "تأیید شد", en: "Approved" },
+          next: { fa: "تمام. کار می‌تواند شروع شود. این پرمیت مدرک صورت‌مجلس است.", en: "Done. The work can start. This permit is evidence for the measurement record." }, checklist: [] }
+      ]
+    },
+    // ------------------------------------------------------------------
+    {
       id: "exec",
       okFrom: "signed", // from this stage on, an item counts as "approved" in the management report
       icon: "📝",
@@ -258,6 +277,28 @@ window.CC_CONFIG = {
           next: { fa: "تأیید مدیر پروژه را بگیر.", en: "Get the project manager's approval." }, checklist: [] },
         { id: "agreed", owner: "done", name: { fa: "توافق‌شده", en: "Agreed" },
           next: { fa: "تمام.", en: "Done." }, checklist: [] }
+      ]
+    },
+    // ------------------------------------------------------------------
+    {
+      id: "dly",
+      okFrom: "closed", // from this stage on, an item counts as "approved" in the management report
+      icon: "⏳",
+      name: { fa: "تأخیرها و لایحه‌ی تأخیرات", en: "Delays / extension of time" },
+      hint: { fa: "ثبت تأخیر ← نامه‌ی اعلام ← لایحه ← تصمیم کارفرما", en: "Delay recorded → notice → claim → client's decision" },
+      disciplineField: true, canRemove: true, delay: true, amounts: true,
+      stages: [
+        { id: "rec", owner: "us", name: { fa: "ثبت شد", en: "Recorded" },
+          next: { fa: "در مهلت قرارداد، نامه‌ی اعلام را بفرست.", en: "Send the notice within the time in the contract." },
+          checklist: [ { fa: "علت و تاریخ شروع", en: "Cause and start date" }, { fa: "مدارک (نامه، گزارش، پرمیت، عکس)", en: "Evidence (letters, reports, permits, photos)" } ] },
+        { id: "notice", owner: "us", name: { fa: "نامه‌ی اعلام فرستاده شد", en: "Notice sent" },
+          next: { fa: "تاریخ پایان و اثر روی برنامه را وارد کن و لایحه را بفرست.", en: "Enter the end date and the effect on the schedule, then send the claim." },
+          checklist: [ { fa: "شماره و تاریخ نامه", en: "Letter number and date" }, { fa: "نظر کنترل پروژه", en: "Opinion of project control" } ] },
+        { id: "claim", owner: "consultant", canReturn: true, name: { fa: "لایحه در دست بررسی", en: "Claim under review" },
+          next: { fa: "جواب مشاور را پیگیری کن.", en: "Follow up the consultant's answer." }, checklist: [ { fa: "لایحه و پیوست‌ها ارسال شد", en: "Claim and attachments sent" } ] },
+        { id: "dec", owner: "client", name: { fa: "در انتظار تصمیم کارفرما", en: "Waiting for the client's decision" },
+          next: { fa: "تصمیم کارفرما را پیگیری کن و روز و مبلغ تأییدشده را وارد کن.", en: "Follow up the client's decision and enter the approved days and amount." }, checklist: [] },
+        { id: "closed", owner: "done", name: { fa: "تعیین تکلیف شد", en: "Settled" }, next: { fa: "تمام.", en: "Done." }, checklist: [] }
       ]
     }
   ],

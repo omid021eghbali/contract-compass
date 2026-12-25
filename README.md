@@ -6,6 +6,8 @@ A simple app for contract administrators on construction projects. Every item (a
 
 **Open it:** https://omid021eghbali.github.io/contract-compass/ (English and Persian, free, works offline)
 
+**See a sample project (invented data):** https://omid021eghbali.github.io/contract-compass/?demo
+
 ## What it does
 
 - **Tenders:** from the invitation to the result, with deadline warnings. A won tender moves its quantities to the project.
@@ -15,6 +17,12 @@ A simple app for contract administrators on construction projects. Every item (a
 - **Price analysis:** labour, equipment, material and transport, with quantity build-up, price adjustment per invoice period and a check of the subcontractor's price.
 - **Income and cost (for the contractor):** contract income against the subcontractor's price, both on the contract base, so you see profit or loss per item. For the contractor only: reports for the client do not show it.
 - **Price adjustment indexes:** your own numbers. Attach the official PDF and tap the number in it.
+- **Permits / inspection requests:** request, answer and the link to the site report, with a warning when work starts without approval.
+- **Technical office:** net or gross take-off, waste, order quantity, delivered material and planned progress against the executed work.
+- **Laboratory results:** a pending result does not stop the claim; late or failed results are followed up.
+- **Rebar shop list:** weights, cutting plan and waste per bar diameter.
+- **Delays / extension of time:** financial, technical and event delays, notice deadlines, overlapping days counted once, and a claim as PDF.
+- **Monthly report** for the project or one discipline.
 - **Reports:** whole project or one discipline, as a one-page PDF or Excel.
 - **Paste from Excel** into every working table.
 - **Contract words:** FIDIC, NEC4, YSE 1998 (Finland), AB 04 / ABT 06 (Sweden), AIA (USA), CCDC 2 (Canada), Iran, or your own words. The app changes words only; it does not give legal advice.
