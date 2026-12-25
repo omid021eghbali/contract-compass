@@ -242,7 +242,7 @@ window.CC_CONFIG = {
       id: "est",
       okFrom: "agreed", // from this stage on, an item counts as "approved" in the management report
       icon: "🧮",
-      name: { fa: "برآورد پیمانکار جزء", en: "Subcontract estimates" },
+      name: { fa: "قیمت کار پیمانکار جزء", en: "Subcontractor prices" },
       hint: { fa: "حجم کار، آیتم‌ها و قیمت برای پیمانکار جزء", en: "Scope, items and price for a subcontract" },
       disciplineField: true, canRemove: true, estimate: true, adjust: true,
       stages: [
@@ -253,7 +253,7 @@ window.CC_CONFIG = {
             { fa: "نقشه و مقادیر", en: "Drawings and quantities" },
             { fa: "ردیف‌های فهرست‌بها", en: "Price-list items" },
             { fa: "دوره تعدیل مشخص شد", en: "Adjustment period selected" } ],
-          prompt: { fa: "برای برآورد «{title}» جدول آیتم‌ها را بررسی کن و قیمت‌ها و ریسک‌ها را بگو.", en: "Review the item table of the estimate \"{title}\" and comment on the rates and risks." } },
+          prompt: { fa: "برای قیمت کار پیمانکار جزء «{title}» جدول آیتم‌ها را بررسی کن و قیمت‌ها و ریسک‌ها را بگو.", en: "Review the item table of the subcontractor price \"{title}\" and comment on the rates and risks." } },
         { id: "review", owner: "pm", name: { fa: "بررسی داخلی", en: "Internal review" },
           next: { fa: "تأیید مدیر پروژه را بگیر.", en: "Get the project manager's approval." }, checklist: [] },
         { id: "agreed", owner: "done", name: { fa: "توافق‌شده", en: "Agreed" },

@@ -9,11 +9,11 @@ A simple app for contract administrators on construction projects. Every item (a
 ## What it does
 
 - **Tenders:** from the invitation to the result, with deadline warnings. A won tender moves its quantities to the project.
-- **Work orders, site work reports, measurement records, materials on site, new rates / variations, payment applications, subcontract estimates:** each with its own stages.
+- **Work orders, site work reports, measurement records, materials on site, new rates / variations, payment applications, subcontractor prices:** each with its own stages.
 - **Quantities:** contract, executed, claimed and *not claimed yet*, for every discipline. 19 ready-made disciplines (electrical, mechanical, civil, roads, water, oil and gas, instrumentation ...) and your own.
 - **Not claimed yet:** one page with the work that is done but not in a payment application.
 - **Price analysis:** labour, equipment, material and transport, with quantity build-up, price adjustment per invoice period and a check of the subcontractor's price.
-- **Income and cost (internal):** contract income against the subcontractor's price, both on the contract base, so you see profit or loss per item. It is never part of a report.
+- **Income and cost (for the contractor):** contract income against the subcontractor's price, both on the contract base, so you see profit or loss per item. For the contractor only: reports for the client do not show it.
 - **Price adjustment indexes:** your own numbers. Attach the official PDF and tap the number in it.
 - **Reports:** whole project or one discipline, as a one-page PDF or Excel.
 - **Paste from Excel** into every working table.
