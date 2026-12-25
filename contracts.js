@@ -38,23 +38,23 @@
   const discs = [ // the first matching line is used for a discipline name written by the user
     D("Power distribution", "توزیع برق", /توزیع.*برق|power distrib/i, cable, q("Overhead line", "شبکه‌ی هوایی", "m", "run", "qc"), q("Poles", "تیر برق", "pcs", "eq", "qc"), q("Transformers", "ترانسفورماتور", "pcs", "eq", "qc", "test"), panel, earth),
     D("Transmission lines and substations", "خطوط انتقال نیرو و پست", /پست|انتقال.*نیرو|substation|transmission line/i, q("Towers", "دکل", "t", "steel", "qc"), q("Conductor", "هادی", "m", "run", "qc", "test"), q("Insulators", "مقره", "pcs", "eq", "qc"), conc, equip, earth),
-    D("Instrumentation and control", "ابزار دقیق و کنترل", /ابزار|کنترل|instrument|control|automation/i, inst, q("Tubing", "تیوبینگ", "m", "run", "test"), q("Instrument cable", "کابل ابزار دقیق", "m", "cab", "qc", "test"), q("Loop tests", "تست لوپ", "pcs", "eq", "test")),
-    D("Telecom and data", "مخابرات و دیتا", /مخابرات|دیتا|telecom|data/i, q("Data cable", "کابل دیتا", "m", "cab", "test"), q("Fibre optic cable", "فیبر نوری", "m", "cab", "test"), q("Racks", "رک", "pcs", "eq", "qc")),
+    D("Instrumentation and control", "ابزار دقیق و کنترل", /ابزار|کنترل|اتوماسیون|instrument|control|automation/i, inst, q("Tubing", "تیوبینگ", "m", "run", "test"), q("Instrument cable", "کابل ابزار دقیق", "m", "cab", "qc", "test"), q("Loop tests", "تست لوپ", "pcs", "eq", "test")),
+    D("Telecom and data", "مخابرات و دیتا", /مخابرات|دیتا|telecom|communic|data/i, q("Data cable", "کابل دیتا", "m", "cab", "test"), q("Fibre optic cable", "فیبر نوری", "m", "cab", "test"), q("Racks", "رک", "pcs", "eq", "qc")),
     D("Electrical", "برق", /برق|elec/i, cable, q("Cable tray / ladder", "سینی و نردبان کابل", "m", "run", "qc"), panel, q("Luminaires", "چراغ", "pcs", "eq", "qc", "test"), q("Conduit", "لوله‌ی برق", "m", "run", "qc"), earth),
     D("Oil and gas pipelines", "خط لوله‌ی نفت و گاز", /خط.*(نفت|گاز)|(oil|gas).*pipeline/i, pipeQ, weld, exc, q("Coating", "پوشش لوله", "m²", "area", "qc"), valve, press),
     D("Oil and gas, process piping", "نفت و گاز – پایپینگ", /نفت|گاز|پتروشیمی|oil|gas|process|petro/i, pipeQ, weld, valve, supp, equip, insul, press),
-    D("HVAC and plumbing", "تأسیسات ساختمان", /تأسیسات|تاسیسات|تهویه|hvac|plumb|building services/i, pipeQ, duct, equip, valve, insul, press),
+    D("HVAC and plumbing", "تأسیسات ساختمان", /تأسیسات|تاسیسات|تهویه|لوله‌کشی|اطفا|hvac|plumb|fire|building services/i, pipeQ, duct, equip, valve, insul, press),
     D("Mechanical and piping", "مکانیک و پایپینگ", /مکانیک|پایپ|mech|piping/i, weld, pipeQ, valve, supp, equip, insul, press),
     D("Sewer networks", "شبکه‌ی فاضلاب", /فاضلاب|sewer|wastewater/i, pipeQ, exc, manh, fill, q("Leakage test", "تست نشتی", "m", "pipe", "test")),
-    D("Water distribution", "توزیع آب", /توزیع آب|water distrib/i, pipeQ, exc, valve, q("House connections", "انشعاب", "pcs", "eq", "qc"), fill, press),
+    D("Water distribution", "توزیع آب", /توزیع آب|شبکه‌های زیربنایی|water distrib|utilit/i, pipeQ, exc, valve, q("House connections", "انشعاب", "pcs", "eq", "qc"), fill, press),
     D("Water pipelines", "خطوط انتقال آب", /انتقال آب|water pipe/i, pipeQ, weld, exc, fill, valve, press),
     D("Irrigation and drainage", "آبیاری و زهکشی", /آبیاری|زهکش|irrig|drain/i, exc, q("Canal lining", "پوشش کانال", "m²", "area", "lab"), pipeQ, conc),
-    D("Railways", "راه‌آهن", /راه.?آهن|rail/i, exc, fill, q("Ballast", "بالاست", "m³", "vol", "lab"), q("Track", "ریل", "m", "len", "qc", "sur"), q("Sleepers", "تراورس", "pcs", "eq", "qc")),
-    D("Roads and pavements", "راه و باند", /راه|باند|road|pavement|airport/i, exc, fill, q("Base and sub-base", "اساس و زیراساس", "m³", "vol", "lab"), asph, q("Kerbs", "جدول", "m", "len", "qc")),
+    D("Railways", "راه‌آهن", /^(?!.*(باند|runway)).*(راه.?آهن|rail)/i, exc, fill, q("Ballast", "بالاست", "m³", "vol", "lab"), q("Track", "ریل", "m", "len", "qc", "sur"), q("Sleepers", "تراورس", "pcs", "eq", "qc")),
+    D("Roads and pavements", "راه و روسازی", /راه|باند|محوطه|road|pavement|airport|exterior/i, exc, fill, q("Base and sub-base", "اساس و زیراساس", "m³", "vol", "lab"), asph, q("Kerbs", "جدول", "m", "len", "qc")),
     D("Dams", "سدسازی", /سد|dam/i, exc, fill, conc, q("Drilling and grouting", "حفاری و تزریق", "m", "len", "test"), bar, form),
     D("Wells and drilling", "چاه و حفاری", /چاه|حفاری|well|drill/i, q("Drilling", "حفاری", "m", "len", "test"), q("Casing", "لوله‌ی جدار", "m", "len", "qc"), equip),
     D("Building / architectural", "معماری و نازک‌کاری", /نازک|معماری|archit|finish/i, q("Masonry walls", "دیوارچینی", "m²", "area", "qc"), q("Plaster", "گچ و اندود", "m²", "area", "qc"), q("Floor and wall tiles", "کاشی و سرامیک", "m²", "area", "qc"), q("Painting", "رنگ", "m²", "area", "qc"), q("Doors and windows", "در و پنجره", "pcs", "eq", "qc")),
-    D("Civil / structural", "سیویل و ساختمان", /ابنیه|سیویل|ساختمان|civil|struct|build/i, conc, bar, form, exc, fill, steel)
+    D("Civil / structural", "سیویل و ساختمان", /ابنیه|سیویل|ساختمان|بتن|خاکی|civil|struct|build|concrete|earthwork/i, conc, bar, form, exc, fill, steel)
   ];
   // calculated quantity of a detail row: rebar by diameter, steel by piece weight, otherwise number × length × width × height
   const T = window.CC_TABLES;
@@ -66,5 +66,15 @@
     const out = rows.map(r => { const c = rowQty(it, r), q = h(r.q) ? n(r.q) : c, w = []; if (!q) w.push("noQty"); if (!h(r.rep)) w.push("noRep"); const ms = ev.filter(e => !(r.ev || {})[e]); if (ms.length) w.push(["noEv", ms]); if (h(r.q) && c && Math.abs(n(r.q) - c) > Math.max(.001, Math.abs(c) * .005)) w.push(["calc", c]); if (h(r.pay) && !h(r.rep)) w.push("payNoRep");
       const cnt = h(r.rep); if (cnt) ex += q; else rough += q; if (h(r.pay)) cl += q; else if (cnt && !ms.length) ready += q; return { q, w, cnt, ok: cnt && !ms.length && q > 0 }; });
     const boq = n(it.boq), open = ex - cl, tol = 1e-9 + Math.abs(ex) * 1e-9; return { rows: out, boq, ex: T.r2(ex), cl: T.r2(cl), open: T.r2(open), ready: T.r2(ready), rough: T.r2(rough), over: boq > 0 && ex - boq > tol, bad: cl - ex > tol, miss: out.filter(o => o.w.length).length }; }
-  window.CC_CONTRACTS = { list, E, col, G, discs, rowQty, itemCalc, find: d => discs.find(x => x.n[0] === d || x.n[1] === d) || discs.find(x => x.rx.test(d)) };
+  // usual disciplines per contract type: only a suggestion for the project, the contract forms themselves do not fix a list
+  // (Sweden: the parts of AMA; USA and Canada: MasterFormat divisions; Iran: the national price lists; others: usual packages)
+  const g6 = [["Electrical", "برق"], ["Mechanical", "مکانیک"], ["Civil", "سیویل"], ["Piping", "پایپینگ"], ["Instrumentation", "ابزار دقیق"], ["HVAC", "تأسیسات ساختمان"]], mf = [["Earthwork", "کارهای خاکی"], ["Concrete", "کارهای بتنی"], ["Plumbing", "لوله‌کشی ساختمان"], ["HVAC", "تهویه و تأسیسات"], ["Fire suppression", "اطفای حریق"], ["Electrical", "برق"], ["Communications", "مخابرات و دیتا"], ["Integrated automation", "اتوماسیون"], ["Exterior improvements", "محوطه‌سازی"], ["Utilities", "شبکه‌های زیربنایی"]];
+  const usual = { "": g6, own: g6,
+    fidic: [["Civil", "سیویل"], ["Building / architectural", "معماری و نازک‌کاری"], ["Mechanical", "مکانیک"], ["Electrical", "برق"], ["Piping", "پایپینگ"], ["Instrumentation", "ابزار دقیق"]],
+    nec: [["Civil", "سیویل"], ["Building works", "کارهای ساختمانی"], ["Mechanical", "مکانیک"], ["Electrical", "برق"], ["Instrumentation and control", "ابزار دقیق و کنترل"]],
+    yse: [["Building works", "کارهای ساختمانی"], ["HVAC and plumbing", "تأسیسات ساختمان"], ["Electrical", "برق"], ["Building automation", "اتوماسیون ساختمان"], ["Civil", "سیویل"]],
+    ab: [["Civil works", "کارهای سیویل"], ["Building works", "کارهای ساختمانی"], ["Electrical", "برق"], ["HVAC, plumbing and cooling", "تأسیسات و سرمایش"]],
+    aia: mf, ccdc: mf,
+    ir: [["Building works", "ابنیه"], ["Electrical installations", "تأسیسات برقی"], ["Mechanical installations", "تأسیسات مکانیکی"], ["Roads, railways and runways", "راه، راه‌آهن و باند فرودگاه"], ["Water pipelines", "خطوط انتقال آب"], ["Water distribution", "شبکه‌ی توزیع آب"], ["Sewer networks", "شبکه‌ی فاضلاب"], ["Irrigation and drainage", "آبیاری و زهکشی"], ["Dams", "سدسازی"], ["Wells and drilling", "چاه"], ["Power distribution", "توزیع نیروی برق"]] };
+  window.CC_CONTRACTS = { list, usual, E, col, G, discs, rowQty, itemCalc, find: d => discs.find(x => x.n[0] === d || x.n[1] === d) || discs.find(x => x.rx.test(d)) };
 })();

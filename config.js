@@ -6,9 +6,6 @@
 // =====================================================================
 window.CC_CONFIG = {
   staleDays: 10, // a card waiting longer than this in one stage gets a warning
-  // Default disciplines (can be changed in Settings inside the app)
-  disciplines: ["Electrical", "Mechanical", "Civil / building", "Water pipelines", "Roads", "Water distribution"],
-  disciplinesFa: ["برق", "مکانیک", "ابنیه", "خطوط انتقال آب", "راه و باند", "توزیع آب"],
   owners: { us: "Us", site: "Site engineer", sub: "Subcontractor", consultant: "Consultant", pm: "Project manager", client: "Client", done: "Done" },
 
   tracks: [

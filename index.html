@@ -63,7 +63,7 @@ label{font-size:13px;color:var(--m)}
 .paper{border:1px solid var(--b);border-radius:8px;padding:16px;background:#fff;font-size:13px;line-height:1.6;color:var(--t)}.paper h1{font-size:18px;line-height:1.4;margin:0;color:var(--g)}.paper h2{font-size:14px;margin:12px 0 4px;color:var(--g)}.paper p{margin:2px 0}.paper .bs{color:var(--m);font-size:12px}
 .b4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.b3{grid-template-columns:repeat(3,1fr)}.b4 div{border:1px solid var(--b);border-radius:6px;text-align:center;padding:4px;font-size:12px}.b4 b{display:block;font-size:20px;line-height:1.35}.b4 .g b{color:var(--okt)}.b4 .a b{color:var(--at)}.b4 .r b,.paper td.r{color:var(--r);font-weight:700}
 .paper table{border-collapse:collapse;width:100%;margin-top:6px;font-size:12px}.paper th,.paper td{border-bottom:1px solid var(--b);padding:3px 4px;text-align:center}.paper th{color:var(--m);font-weight:600}.paper td:first-child{text-align:start}.paper td.n{text-align:end;font-weight:600}.paper ol{margin:0;padding-inline-start:20px}
-#print{display:none}
+#print{display:none}[hidden]{display:none!important}
 @media print{@page{size:A4;margin:12mm}body{background:#fff}body>*{display:none!important}body>#print{display:block!important;border:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print .two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#print .two>div:empty{display:none}#print .two>div:only-child,#print .two>div:empty+div{grid-column:1/-1}#print h2{break-after:avoid}#print tr,#print li,#print .b4{break-inside:avoid}}
 .qt td.op{color:var(--at);font-weight:700}.qt .muted{font-size:12px}.qt td{vertical-align:top}.oth summary{grid-template-columns:1fr auto}.oth{padding-block:0}.oth summary>.fn:first-child{grid-column:1}
 .pxw{position:sticky;inset-inline-start:0;width:min(560px,calc(100vw - 84px));text-align:start}.pxg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px;text-align:start;margin:6px 0;max-width:620px}.pxg input,.pxg select{width:100%;margin:2px 0 8px!important;padding:8px!important}.lt{flex-wrap:nowrap}.lt select,.lt input{flex:1;min-width:0;padding:8px 6px;font-size:14px}.lt a{color:var(--r);width:32px;height:44px;display:grid;place-items:center;cursor:pointer}
@@ -122,10 +122,11 @@ table.mg td[data-jf]{cursor:pointer}table.mg td[data-jf]:hover{background:var(--
 <main id="main"></main>
 <nav id="bar" aria-label="Main"></nav>
 <button class="fab" id="fab" aria-label="+">+</button>
-<script src="config.js?v=31"></script>
-<script src="xlsx.js?v=31"></script>
-<script src="tables.js?v=31"></script>
-<script src="contracts.js?v=31"></script>
-<script src="app.js?v=31"></script>
+<script src="config.js?v=32"></script>
+<script src="xlsx.js?v=32"></script>
+<script src="tables.js?v=32"></script>
+<script src="contracts.js?v=32"></script>
+<script src="pdfpick.js?v=32"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>
