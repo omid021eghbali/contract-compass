@@ -57,7 +57,7 @@
     D("Civil / structural", "سیویل و ساختمان", /ابنیه|سیویل|ساختمان|بتن|خاکی|civil|struct|build|concrete|earthwork/i, conc, bar, form, exc, fill, steel)
   ];
   // calculated quantity of a detail row: rebar by diameter, steel by piece weight, otherwise number × length × width × height
-  const T = window.CC_TABLES;
+  const T = window.CC_TABLES, r6 = x => Math.round(x * 1e6) / 1e6; // full precision: money = quantity x rate, rounding only on the screen
   function rowQty(it, r) { const n = T.num, h = T.has; if (it.g === "bar") return h(r.dia) && h(r.l) ? n(r.dia) * n(r.dia) / 162 * n(r.l) * (h(r.n) ? n(r.n) : 1) / (it.u === "kg" ? 1 : 1000) : 0;
     if (it.g === "steel") return h(r.wt) ? n(r.wt) * (h(r.n) ? n(r.n) : 1) / (it.u === "t" ? 1000 : 1) : 0;
     return ["l", "w", "h"].some(k => h(r[k])) ? ["n", "l", "w", "h"].reduce((a, k) => a * (h(r[k]) ? n(r[k]) : 1), 1) : 0; }
@@ -65,7 +65,7 @@
   function itemCalc(it, rows) { const n = T.num, h = T.has; let ex = n(it.done), cl = n(it.claimed), ready = 0, rough = 0; const ev = it.ev || [];
     const out = rows.map(r => { const c = rowQty(it, r), q = h(r.q) ? n(r.q) : c, w = []; if (!q) w.push("noQty"); if (!h(r.rep)) w.push("noRep"); const ms = ev.filter(e => e !== "lab" && !(r.ev || {})[e]), lab = ev.includes("lab") ? r.lab || ((r.ev || {}).lab ? "ok" : "wait") : ""; if (ms.length) w.push(["noEv", ms]); if (h(r.q) && c && Math.abs(n(r.q) - c) > Math.max(.001, Math.abs(c) * .005)) w.push(["calc", c]); if (h(r.pay) && !h(r.rep)) w.push("payNoRep"); if (lab === "no") w.push(["labNo", r.fault || ""]); else if (lab === "wait" && h(r.rep)) w.push(["labW", r.date || ""]);
       const cnt = h(r.rep); if (cnt) ex += q; else rough += q; if (h(r.pay)) cl += q; else if (cnt && !ms.length && !(lab === "no" && r.fault !== "cl")) ready += q; return { q, w, cnt, lab, ok: cnt && !ms.length && q > 0 && lab !== "no" }; });
-    const boq = n(it.boq), open = ex - cl, tol = 1e-9 + Math.abs(ex) * 1e-9; return { rows: out, boq, ex: T.r2(ex), cl: T.r2(cl), open: T.r2(open), ready: T.r2(ready), rough: T.r2(rough), over: boq > 0 && ex - boq > tol, bad: cl - ex > tol, miss: out.filter(o => o.w.some(x => x[0] !== "labW")).length }; }
+    const boq = n(it.boq), open = ex - cl, tol = 1e-9 + Math.abs(ex) * 1e-9; return { rows: out, boq, ex: r6(ex), cl: r6(cl), open: r6(open), ready: r6(ready), rough: r6(rough), over: boq > 0 && ex - boq > tol, bad: cl - ex > tol, miss: out.filter(o => o.w.some(x => x[0] !== "labW")).length }; }
   // usual disciplines per contract type: only a suggestion for the project, the contract forms themselves do not fix a list
   // (Sweden: the parts of AMA; USA and Canada: MasterFormat divisions; Iran: the national price lists; others: usual packages)
   const g6 = [["Electrical", "برق"], ["Mechanical", "مکانیک"], ["Civil", "سیویل"], ["Piping", "پایپینگ"], ["Instrumentation", "ابزار دقیق"], ["HVAC", "تأسیسات ساختمان"]], mf = [["Earthwork", "کارهای خاکی"], ["Concrete", "کارهای بتنی"], ["Plumbing", "لوله‌کشی ساختمان"], ["HVAC", "تهویه و تأسیسات"], ["Fire suppression", "اطفای حریق"], ["Electrical", "برق"], ["Communications", "مخابرات و دیتا"], ["Integrated automation", "اتوماسیون"], ["Exterior improvements", "محوطه‌سازی"], ["Utilities", "شبکه‌های زیربنایی"]];
