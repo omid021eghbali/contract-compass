@@ -101,6 +101,13 @@ table.sum{border-collapse:collapse;margin-top:8px;font-size:13px;width:100%}tabl
 .empty{text-align:center;color:var(--m);padding:30px 10px}
 .bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}.bar .bl{flex:0 0 42%;line-height:1.35}.bar .bt{flex:1;height:10px;background:var(--bg);border-radius:3px;overflow:hidden}.bar .bt span{display:block;height:100%;background:var(--g2)}
 table.est input,table.est select{margin:0;padding:4px 6px;min-width:76px}table.est th,table.est td{padding:4px!important}table.est a{cursor:pointer;color:var(--r);display:inline-grid;place-items:center;width:36px;height:44px}
+/* long lists with a search box */
+.fnd{margin-bottom:4px}.fndl{border:1px solid var(--bs);border-radius:8px;margin:0 0 6px;padding:4px;background:var(--w)}.fndl button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--b);background:none;font:inherit;font-size:14px;color:var(--t);min-height:44px;padding:6px 8px}.fndl button:hover{background:var(--gl)}.fndl .muted{padding:6px 8px}
+.sbt tr[data-sbe]{cursor:pointer}.sbt tr[data-sbe]:hover{background:var(--bg)}table.sbt td{white-space:normal!important}.k4{grid-template-columns:repeat(4,1fr)!important}
+.pa summary:first-child{display:list-item}.pa .pa{margin:8px 0}
+@media(min-width:1000px){.sheet:has(.pa){max-width:790px}}
+/* on a phone every table row is a small card: each box has its own name above it */
+@media(max-width:639px){table.tc,table.tc tbody{display:block}table.tc tr.hd{display:none}table.tc tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border:1px solid var(--bs);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:var(--w)}table.tc td{display:block;border:0;padding:0!important;text-align:start!important;min-width:0;white-space:normal!important}table.tc td.w{grid-column:1/-1}table.tc td.x{grid-column:1/-1;text-align:end!important}table.tc td[data-l]::before{content:attr(data-l);display:block;font-size:12px;line-height:1.5;color:var(--m)}table.tc input,table.tc select{width:100%;min-width:0!important}table.tc tr.sub{display:block;margin-top:-12px;border-top:0;border-radius:0 0 10px 10px}table.tc .pxw{position:static;width:auto}table.tc.sbt{margin:0}}
 /* item list */
 .li{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--b);cursor:pointer}.li:last-child{border-bottom:0}.li:hover .t{color:var(--g2)}.li .t{font-weight:600;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .li .le{flex:0 0 auto;max-width:38%;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:end}.li .le .badge{line-height:1.5}.dy{font-size:13px;color:var(--m)}.dy.late{color:var(--r);font-weight:700}
@@ -131,11 +138,11 @@ table.mg td[data-jf]{cursor:pointer}@media(min-width:1000px){.v-rep table.mg th{
 <main id="main"></main>
 <nav id="bar" aria-label="Main"></nav>
 <button class="fab" id="fab" aria-label="+">+</button>
-<script src="config.js?v=37"></script>
-<script src="xlsx.js?v=37"></script>
-<script src="tables.js?v=37"></script>
-<script src="contracts.js?v=37"></script>
-<script src="pdfpick.js?v=37"></script>
-<script src="app.js?v=37"></script>
+<script src="config.js?v=370"></script>
+<script src="xlsx.js?v=370"></script>
+<script src="tables.js?v=370"></script>
+<script src="contracts.js?v=370"></script>
+<script src="pdfpick.js?v=370"></script>
+<script src="app.js?v=370"></script>
 </body>
 </html>

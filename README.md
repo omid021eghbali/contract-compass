@@ -14,7 +14,8 @@ A simple app for contract administrators on construction projects. Every item (a
 - **Work orders, site work reports, measurement records, materials on site, new rates / variations, payment applications, subcontractor prices:** each with its own stages.
 - **Quantities:** contract, executed, claimed and *not claimed yet*, for every discipline. 19 ready-made disciplines (electrical, mechanical, civil, roads, water, oil and gas, instrumentation ...) and your own.
 - **Not claimed yet:** one page with the work that is done but not in a payment application.
-- **Price analysis:** labour, equipment, material and transport, with quantity build-up, price adjustment per invoice period and a check of the subcontractor's price.
+- **Price analysis** of a new rate, or of each item of a subcontractor price: labour, equipment, material and transport, with quantity build-up, price adjustment per invoice period and a check of the subcontractor's price.
+- **Subcontractor contracts:** company, contact, start, end and last payment application, filtered by discipline, with a warning when the end date has passed.
 - **Income and cost (for the contractor):** contract income against the subcontractor's price, both on the contract base, so you see profit or loss per item. For the contractor only: reports for the client do not show it.
 - **Price adjustment indexes:** your own numbers. Attach the official PDF and tap the number in it.
 - **Permits / inspection requests:** request, answer and the link to the site report, with a warning when work starts without approval.

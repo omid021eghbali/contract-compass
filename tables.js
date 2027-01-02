@@ -23,12 +23,12 @@
   const T = [];
   // ---- 1 joint history ----
   T.push({
-    id: "joints", icon: "joint", name: ["Joint history", "تاریخچه‌ی جوش (Joint history)"], hint: ["One row = one joint. The accepted joints give the dia-inch.", "هر ردیف یک سرجوش. جمع سرجوش‌های قبول‌شده می‌شود اینچ‌قطر."], unit: ["dia-inch", "اینچ‌قطر"],
+    id: "joints", main: ["line", "jno", "size", "jt", "weldDate", "res", "ndt"], icon: "joint", name: ["Joint history", "تاریخچه‌ی جوش (Joint history)"], hint: ["One row = one joint. The accepted joints give the dia-inch.", "هر ردیف یک سرجوش. جمع سرجوش‌های قبول‌شده می‌شود اینچ‌قطر."], unit: ["dia-inch", "اینچ‌قطر"],
     cols: [c("line", "Line no.", "شماره خط", "t", { req: 1 }), c("jno", "Joint no.", "شماره سرجوش", "t", { req: 1 }), c("size", "Size (inch)", "سایز (اینچ)", "n", { req: 1 }), c("area", "Area / building", "محدوده / ساختمان"), c("mat", "Pipe material", "جنس لوله"),
       c("jt", "Joint type", "نوع اتصال", "s", { o: [["weld", ["Weld", "جوش"]], ["lam", ["Lamination (GRP)", "لمینیشن (GRP)"]], ["flange", ["Flange", "فلنج"]], ["valve", ["Valve or similar", "شیر و مشابه"]], ["other", ["Other", "دیگر"]]] }), c("f", "Equivalent joints (empty = 1)", "ضریب معادل سرجوش (خالی = ۱)", "n"),
       c("from", "From", "از"), c("to", "To", "به"), c("fitNo", "Fit-up report no.", "شماره گزارش فیت‌آپ"), c("fitDate", "Fit-up date", "تاریخ فیت‌آپ", "d"), c("weldNo", "Welding report no.", "شماره گزارش جوش"), c("weldDate", "Welding report date", "تاریخ گزارش جوش", "d"),
       c("res", "QC result", "نتیجه QC", "s", { o: OKNO }), c("ndt", "NDT", "NDT", "s", { o: [["req", ["Required, waiting", "لازم است، در انتظار"]], ["ok", ["Accepted", "قبول"]], ["no", ["Rejected", "رد"]]] }), c("ndtNo", "NDT report no.", "شماره گزارش NDT"), c("sub", "Subcontractor", "پیمانکار جزء"), c("spool", "Spool / test package", "اسپول / تست‌پکیج"), c("ipc", "Claimed in payment no.", "ادعا در درخواست پرداخت شماره"), c("rem", "Remark", "توضیح")],
-    title: r => `${r.line || "–"} · ${r.jno || "–"}`, meta: r => [r.size ? r.size + '"' : "", r.from || r.to ? `${r.from || "?"} → ${r.to || "?"}` : "", r.area, r.sub], groups: ["line", "sub", "area", "mat", "month"], month: "weldDate",
+    title: r => `${r.line || "–"} · ${r.jno || "–"}`, meta: r => [r.size ? r.size + '"' : "", r.from || r.to ? `${r.from || "?"} → ${r.to || "?"}` : "", r.area, r.sub], groups: ["line", "spool", "sub", "area", "mat", "month"], month: "weldDate",
     calc(rows) {
       const seen = new Map(), base = v => key(v).replace(/[\s\-_]*R\d+$/, "");
       const out = rows.map(r => { const w = [];
@@ -78,7 +78,7 @@
   });
   // ---- 5 cable runs ----
   T.push({
-    id: "runs", icon: "run", name: ["Cable runs", "کابل‌کشی"], hint: ["Length in the signed site report against the cable list.", "متراژ صورت‌جلسه امضاشده در برابر لیست کابل."],
+    id: "runs", main: ["tag", "type", "from", "to", "repNo", "repDate", "qty", "list"], icon: "run", name: ["Cable runs", "کابل‌کشی"], hint: ["Length in the signed site report against the cable list.", "متراژ صورت‌جلسه امضاشده در برابر لیست کابل."],
     cols: [c("tag", "Cable tag", "تگ کابل", "t", { req: 1 }), c("type", "Cable type and size", "نوع و سایز کابل"), c("from", "From", "از"), c("to", "To", "به"), c("drum", "Drum no.", "شماره درام"), c("area", "Area / building", "محدوده / ساختمان"), c("repNo", "Site report no.", "شماره صورت‌جلسه"), c("repDate", "Report date", "تاریخ", "d"), c("qty", "Length in the report (m)", "متراژ صورت‌جلسه (متر)", "n", { req: 1 }), c("list", "Length in the cable list (m)", "متراژ لیست کابل (متر)", "n"), c("ipc", "Claimed in payment no.", "ادعا در درخواست پرداخت شماره"), c("sub", "Subcontractor", "پیمانکار جزء"), c("rem", "Remark", "توضیح")],
     title: r => `${r.tag || "–"} ${r.type || ""}`, meta: r => [r.qty ? r.qty + " m" : "", r.area, r.drum, r.sub], groups: ["type", "area", "sub", "drum", "month"], month: "repDate",
     calc(rows, cx) { const dr = new Set(((cx && cx.drums) || []).map(x => key(x.no))), n = {}; rows.forEach(r => { const k = key(r.tag); if (k) n[k] = (n[k] || 0) + 1; });
